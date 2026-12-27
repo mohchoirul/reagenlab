@@ -3164,6 +3164,7 @@ NOTIFY pgrst, 'reload schema';`;
     const [authRequired, setAuthRequired] = (0, import_react3.useState)(() => safeGetStorage(STORAGE_AUTH_REQUIRED_KEY, "true") !== "false");
     const [authSession, setAuthSession] = (0, import_react3.useState)(() => getStoredJson(STORAGE_AUTH_SESSION_KEY, null));
     const [activeProfile, setActiveProfile] = (0, import_react3.useState)(null);
+    window.__rlpProfile = activeProfile;
     const [allProfiles, setAllProfiles] = (0, import_react3.useState)([]);
     const [auditLogs, setAuditLogs] = (0, import_react3.useState)(() => getStoredJson(STORAGE_USER_AUDIT_KEY, []));
     const [authMode, setAuthMode] = (0, import_react3.useState)("login");
@@ -3176,6 +3177,7 @@ NOTIFY pgrst, 'reload schema';`;
     const [recoveryToken, setRecoveryToken] = (0, import_react3.useState)("");
     const [newPasswordDraft, setNewPasswordDraft] = (0, import_react3.useState)("");
     const [items, setItems] = (0, import_react3.useState)(() => getStoredJson(STORAGE_ITEMS_CACHE_KEY, []));
+    window.__rlpItems = items;
     const [localMeta, setLocalMeta] = (0, import_react3.useState)(() => getStoredJson(STORAGE_META_KEY, {}));
     const [appSettings, setAppSettings] = (0, import_react3.useState)(() => normalizeAppSettings(getStoredJson(STORAGE_SETTINGS_KEY, DEFAULT_APP_SETTINGS)));
     const [stockOpnames, setStockOpnames] = (0, import_react3.useState)(() => getStoredJson(STORAGE_OPNAMES_KEY, []));
@@ -9851,5 +9853,119 @@ react/cjs/react.development.js:
                 root.render(AppComponent);
             });
         </script>
-    </body>
+    <style id="skin-addon">
+@media screen{
+html[data-skin]:not([data-theme=light]) .min-h-screen{background:var(--sp) var(--bg)!important}
+html[data-skin][data-theme=light] .min-h-screen{background:var(--sp) var(--lt)!important}
+html[data-skin]:not([data-theme=light]) :is(.no-print.h-screen,.no-print.sticky.top-0.border-b,[class*="bg-[#0A2145]"]){background-color:var(--pn)!important;border-color:var(--ac)!important}
+html[data-skin] [class~="bg-[#087CFF]"]{background-color:var(--ac)!important}
+}
+#skBtn{position:fixed;right:14px;bottom:14px;z-index:9998;padding:10px 16px;border-radius:99px;background:#111c33;color:#fff;border:2px solid #d9a441;font-weight:700}
+#skPanel{position:fixed;right:14px;bottom:68px;z-index:9999;width:230px;max-height:70vh;overflow:auto;padding:10px;border-radius:14px;background:#111c33;color:#fff;box-shadow:0 12px 30px #0008}
+#skPanel[hidden]{display:none}
+#skPanel button{display:flex;gap:8px;align-items:center;width:100%;padding:7px;border-radius:8px;text-align:left;font-size:13px}
+#skPanel button:hover,#skPanel button[aria-pressed=true]{background:#ffffff22}
+#skPanel i{width:20px;height:20px;border-radius:50%;border:2px solid #fff8}
+#pet{position:fixed;z-index:9997;width:96px;height:112px;touch-action:none;cursor:grab;user-select:none;background:none;border:0;padding:0}
+#pet svg{width:100%;height:100%;overflow:visible;animation:bob 2.6s ease-in-out infinite}
+#pet.drag{cursor:grabbing}#pet.drag svg{animation:swing .5s ease-in-out infinite alternate}
+#pet.hop svg{animation:hop .6s}
+#pet.angry svg{animation:shake .15s linear infinite}
+#pet .liq{transition:fill .3s}#pet .spin{transform-origin:48px 62px;animation:spin 14s linear infinite}#pet .wig{animation:wig .5s ease-in-out infinite alternate}@keyframes spin{to{transform:rotate(360deg)}}@keyframes wig{to{transform:translateY(4px)}}#pet.angry .liq{fill:#ef4444}
+#pet .mad,#pet .hat{display:none}#pet.angry .mad{display:inline}
+html[data-skin^=batik] #pet .hat{display:inline}
+#pet .eye{transform-box:fill-box;transform-origin:center;transition:transform 70ms}#pet.blink .eye{transform:scaleY(.08)}
+#pet .bub{animation:rise 1.8s ease-in infinite}
+#say{position:absolute;bottom:108%;left:50%;transform:translateX(-50%);width:max-content;max-width:160px;padding:6px 10px;border-radius:12px;background:#fff;color:#111;font:700 12px sans-serif;box-shadow:0 4px 12px #0005;pointer-events:none}
+#say:empty{display:none}
+@keyframes bob{50%{transform:translateY(-8px) rotate(3deg)}}
+@keyframes swing{from{transform:rotate(-14deg)}to{transform:rotate(14deg)}}
+@keyframes hop{40%{transform:translateY(-34px) rotate(360deg) scale(1.1)}100%{transform:rotate(360deg)}}
+@keyframes shake{25%{transform:translateX(-5px) rotate(-6deg)}75%{transform:translateX(5px) rotate(6deg)}}
+
+@keyframes rise{from{transform:translateY(0);opacity:1}to{transform:translateY(-26px);opacity:0}}
+@media print{#skBtn,#skPanel,#pet{display:none!important}}
+@media(prefers-reduced-motion:reduce){#pet svg,#pet svg *{animation:none!important}}
+</style>
+<script>
+(()=>{
+const url=(w,h,b)=>`url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='${w}' height='${h}' fill='none' stroke='#d9a441' stroke-opacity='.22' stroke-width='1.5'>${b}</svg>`)}")`;
+const petal=a=>`<ellipse cx='24' cy='11' rx='7' ry='12' transform='rotate(${a} 24 24)'/>`;
+const kawung=url(48,48,[45,135,225,315].map(petal).join('')+"<circle cx='24' cy='24' r='3'/>");
+const mega=url(80,44,[0,7,14].map(i=>`<path d='M${4+i} 38Q${2+i} ${24+i/2} ${20+i/2} ${24+i/2}Q${22} ${6+i} ${42} ${6+i}Q${60-i} ${6+i} ${62-i} ${22+i/2}Q${78-i} ${22+i/2} ${76-i} 38Z'/>`).join(''));
+const parang=url(40,40,"<path d='M-10 30L30-10M10 50L50 10M2 22q14-2 8 10M22 2q14-2 8 10M18 30q-6 12 8 10'/>");
+/* id:[nama, latar gelap, panel, latar terang, aksen, motif] */
+const T={'':['Asli'],
+'batik-kawung':['Batik Kawung','#241207','#3b1f0e','#fbf1dc','#a8611c',kawung],
+'batik-mega':['Batik Mega Mendung','#071a3d','#0f2c5c','#e8f1fd','#1d5fbf',mega],
+'batik-parang':['Batik Parang','#1d0f0a','#35180f','#f8ebe2','#9a3412',parang],
+laut:['Laut Dalam','#04202b','#0a3442','#e6f7f8','#0e7c86','none'],
+hutan:['Hutan Lab','#0b1f14','#143221','#ecf7ee','#2f7d4a','none'],
+senja:['Senja','#2a1020','#441a30','#fff0ea','#c2410c','radial-gradient(circle at 90% 0,#f9731655,transparent 50%)'],
+aurora:['Aurora Ungu','#130f2e','#221b4a','#f2effe','#7c3aed','radial-gradient(circle at 20% 0,#22d3a544,transparent 45%)']};
+const get=k=>{try{return localStorage.getItem(k)}catch(e){return null}},set=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+const root=document.documentElement,add=h=>{document.body.insertAdjacentHTML('beforeend',h);return document.body.lastElementChild};
+const btn=add('<button id="skBtn" type="button">🎨 Tema</button>'),panel=add('<div id="skPanel" hidden></div>');
+function apply(id){const t=T[id]||T[''];if(!t[1]){root.removeAttribute('data-skin')}else{root.dataset.skin=id;['--bg','--pn','--lt','--ac','--sp'].forEach((v,i)=>root.style.setProperty(v,t[i+1]))}set('rlp_skin',id);panel.querySelectorAll('[data-id]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.id===id))}
+panel.innerHTML=Object.entries(T).map(([id,t])=>`<button type="button" data-id="${id}"><i style="background:${t[4]||'#087CFF'}"></i>${t[0]}</button>`).join('')+'<button type="button" id="petToggle">👁 Tampilkan / sembunyikan maskot</button>';
+const spikes=[0,45,90,135,180,225,270,315].map(a=>`<g transform="rotate(${a} 48 62)"><path d="M48 32V18" stroke="#7e22ce" stroke-width="5"/><circle cx="48" cy="17" r="6" fill="#f472b6"/></g>`).join('');
+const C={
+labu:{n:'🧪 Si Labu',ey:66,my:83,hat:0,f:880,w:'sine',p:1.5,k:[1,1.2,1,1.3],b:'<path d="M36 14h24v24l26 52q7 18-12 18H22Q3 108 10 90l26-52z" fill="#e0f2fe" stroke="#0f172a" stroke-width="3"/><path class="liq" fill="#22d3a5" d="M24 66q12-7 24 0t24 0l12 25q5 14-10 14H22Q7 105 12 91z"/><rect x="32" y="9" width="32" height="8" rx="4" fill="#64748b"/>'},
+panda:{n:'🐼 Si Panda',ey:60,my:82,hat:16,f:240,w:'triangle',p:.6,k:[1.5,1,1.4,.8],b:'<g fill="#111"><circle cx="18" cy="28" r="15"/><circle cx="78" cy="28" r="15"/><ellipse cx="24" cy="104" rx="14" ry="8"/><ellipse cx="72" cy="104" rx="14" ry="8"/></g><circle cx="48" cy="64" r="42" fill="#fff" stroke="#111" stroke-width="3"/><g fill="#111"><ellipse cx="34" cy="60" rx="14" ry="15"/><ellipse cx="62" cy="60" rx="14" ry="15"/><ellipse cx="48" cy="74" rx="5" ry="3"/></g><g class="liq" fill="#f9a8d4"><circle cx="17" cy="80" r="6"/><circle cx="79" cy="80" r="6"/></g>'},
+kuman:{n:'🦠 Si Kuman',ey:58,my:80,hat:18,f:1300,w:'square',p:1.9,k:[1,1.6,.8,1.8,1],b:'<path class="wig" d="M22 50q-20-8-12-20M22 80q-24 2-18 20M74 50q20-8 12-20M74 80q24 2 18 20" fill="none" stroke="#4d7c0f" stroke-width="4" stroke-linecap="round"/><rect class="liq" x="18" y="24" width="60" height="84" rx="30" fill="#a3e635" stroke="#3f6212" stroke-width="3"/><g fill="#4d7c0f"><circle cx="30" cy="92" r="5"/><circle cx="64" cy="96" r="3"/><circle cx="66" cy="38" r="4"/></g>'},
+virus:{n:'👾 Si Virus',ey:56,my:76,hat:22,f:500,w:'sawtooth',p:.2,k:[2,.6,1.8,.5,2.2],b:`<g class="spin">${spikes}</g><circle class="liq" cx="48" cy="62" r="32" fill="#c084fc" stroke="#581c87" stroke-width="3"/>`}};
+const svg=c=>`<span id="say"></span><svg viewBox="0 0 96 112">${c.b}<g class="eye">${[37,59].map(x=>`<circle cx="${x}" cy="${c.ey}" r="9" fill="#fff" stroke="#111"/>`).join('')}<g class="pup">${[37,59].map(x=>`<circle cx="${x}" cy="${c.ey}" r="4"/>`).join('')}</g></g><path class="m" d="M38 ${c.my}q10 10 20 0" fill="none" stroke="#111" stroke-width="3" stroke-linecap="round"/><path class="mad" d="M27 ${c.ey-17}l18 9M69 ${c.ey-17}l-18 9" stroke="#111" stroke-width="5"/><text class="mad" x="72" y="${c.ey-32}" font-size="20">💢</text><path class="hat" transform="translate(0 ${c.hat})" d="M29 13Q31-8 50-6T68 13Q48 4 29 13z" fill="#7c3f12" stroke="#d9a441" stroke-width="2"/></svg>`;
+let ch=C[get('rlp_char')]?get('rlp_char'):'labu',muted=get('rlp_mute')==='1',ac,clicks=[],angry=false,tm,am,rt=[],who=null,moved=false,start=null;
+const pet=add('<button id="pet" type="button" aria-label="Maskot"></button>'),$=s=>pet.querySelector(s);
+const talk=(s,ms=2500)=>{$('#say').textContent=s;clearTimeout(tm);tm=setTimeout(()=>$('#say').textContent='',ms)};
+const locked=()=>navigator.userActivation&&!navigator.userActivation.hasBeenActive;
+function tone(a,b,t,d,w,v=.1){if(muted||locked())return;ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume();const o=ac.createOscillator(),g=ac.createGain(),s=ac.currentTime+t;o.type=w;o.frequency.setValueAtTime(a,s);o.frequency.exponentialRampToValueAtTime(b,s+d);g.gain.setValueAtTime(v,s);g.gain.exponentialRampToValueAtTime(.001,s+d);o.connect(g).connect(ac.destination);o.start(s);o.stop(s+d)}
+const SFX={geli:()=>C[ch].k.forEach((m,i)=>tone(C[ch].f*m,C[ch].f*m*1.5,i*.09,.08,C[ch].w)),
+marah:()=>[0,1,2].forEach(i=>tone(C[ch].f*.5,C[ch].f*.2,i*.17,.15,'sawtooth')),
+sapa:()=>[523,659,784,1047].forEach((f,i)=>tone(f,f,i*.11,.14,'sine',.15)),
+ed:()=>[0,.36].forEach(t=>{tone(988,988,t,.15,'square',.06);tone(740,740,t+.17,.15,'square',.06)}),
+stok:()=>[660,520,390].forEach((f,i)=>tone(f,f*.85,i*.2,.17,'triangle',.2))};
+function speak(s){if(muted||locked()||!window.speechSynthesis)return;const u=new SpeechSynthesisUtterance(s);u.lang='id-ID';u.pitch=C[ch].p;speechSynthesis.speak(u)}
+const announce=(s,k)=>{talk(s,6000);SFX[k]();speak(s)};
+const stop=()=>{rt.forEach(clearTimeout);rt=[];window.speechSynthesis&&speechSynthesis.cancel()};
+function remind(){const now=Date.now(),lim=now+90*864e5,ex=[],soon=[],low=[];
+ (window.__rlpItems||[]).forEach(it=>{const l=(it.lots||[]).filter(x=>+x.qty>0),t=l.map(x=>Date.parse(x.expDate)).filter(Boolean);
+  if(t.some(d=>d<now))ex.push(it.name);else if(t.some(d=>d<=lim))soon.push(it.name);
+  if(+it.minStock>0&&l.reduce((a,x)=>a+ +x.qty,0)<=+it.minStock)low.push(it.name)});
+ const m=[[ex,'sudah kedaluwarsa','ed'],[soon,'mendekati ED','ed'],[low,'stoknya sedikit','stok']].filter(x=>x[0].length).map(([a,s,k])=>[`${a.length} reagen ${s}, contohnya ${a[0]}.`,k]);
+ if(!m.length)m.push(['Aman! Tidak ada peringatan ED atau stok.','sapa']);
+ stop();m.forEach(([s,k],i)=>rt.push(setTimeout(()=>announce(s,k),i*6500)))}
+function greet(u){const h=new Date().getHours(),w=h>=4&&h<11?'pagi':h>=11&&h<15?'siang':h>=15&&h<18?'sore':'malam';
+ stop();announce(`Selamat ${w}, ${u.full_name||u.username||String(u.email||'').split('@')[0]}!`,'sapa');rt.push(setTimeout(remind,5000))}
+setInterval(()=>{const u=window.__rlpProfile,id=u?u.id||u.email:null;if(id===who)return;who=id;stop();if(!id)return;greet(u);if(locked())addEventListener('click',()=>who===id&&greet(u),{once:true})},1000);
+setInterval(()=>who&&remind(),18e5);
+function setChar(k){ch=k;set('rlp_char',k);clearTimeout(am);angry=false;clicks=[];pet.classList.remove('angry');pet.innerHTML=svg(C[k]);}
+setChar(ch);
+(function blink(){setTimeout(()=>{const once=()=>{pet.classList.add('blink');setTimeout(()=>pet.classList.remove('blink'),130)};once();if(Math.random()<.25)setTimeout(once,300);blink()},2000+Math.random()*3500)})();
+const mute=()=>{muted=!muted;set('rlp_mute',muted?'1':'0');muted&&window.speechSynthesis&&speechSynthesis.cancel();talk(muted?'Suara mati 🤫':'Suara hidup 🔊')};
+panel.insertAdjacentHTML('beforeend',Object.entries(C).map(([k,c])=>`<button type="button" data-ch="${k}">${c.n}</button>`).join('')+'<button type="button" id="cek">🔔 Cek ED & stok</button><button type="button" id="mute">🔊 Suara hidup / mati</button>');
+const place=(x,y)=>{pet.style.left=Math.max(0,Math.min(innerWidth-96,x))+'px';pet.style.top=Math.max(0,Math.min(innerHeight-112,y))+'px'};
+function poke(){const n=Date.now();clicks=clicks.filter(c=>n-c<3000);clicks.push(n);
+ if(clicks.length>=5||angry){angry=true;pet.classList.add('angry');$('.m').setAttribute('d',`M38 ${C[ch].my+6}q10-12 20 0`);SFX.marah();
+  talk(clicks.length>=8?'Aku pindah saja!':'Jangan ganggu! 😡');
+  if(clicks.length>=8){place(Math.random()*innerWidth,Math.random()*innerHeight);clicks=[]}
+  clearTimeout(am);am=setTimeout(()=>{angry=false;clicks=[];pet.classList.remove('angry');$('.m').setAttribute('d',`M38 ${C[ch].my}q10 10 20 0`);talk('Sudah tenang… maaf ya.')},5000);return}
+ pet.classList.remove('hop');void pet.offsetWidth;pet.classList.add('hop');SFX.geli();talk(['Hihihi, geli!','Aduh, geli!','Hehe, lagi dong!','Wkwk, ampun!'][Math.random()*4|0])}
+pet.addEventListener('animationend',e=>{if(e.animationName==='hop')pet.classList.remove('hop')});
+pet.onpointerdown=e=>{const r=pet.getBoundingClientRect();start={x:e.clientX,y:e.clientY,dx:e.clientX-r.left,dy:e.clientY-r.top};moved=false;pet.setPointerCapture(e.pointerId)};
+addEventListener('pointermove',e=>{const r=pet.getBoundingClientRect(),a=Math.atan2(e.clientY-r.top-C[ch].ey,e.clientX-r.left-48);$('.pup').setAttribute('transform',`translate(${Math.cos(a)*4} ${Math.sin(a)*4})`);
+ if(start&&(moved||Math.hypot(e.clientX-start.x,e.clientY-start.y)>6)){moved=true;pet.classList.add('drag');place(e.clientX-start.dx,e.clientY-start.dy)}});
+pet.onpointerup=()=>{if(moved){set('rlp_pet',pet.style.left+','+pet.style.top);talk(angry?'Turunkan aku! 😠':'Wah, tempat baru!')}start=null;pet.classList.remove('drag')};
+pet.onpointercancel=()=>{start=null;pet.classList.remove('drag')};
+pet.onclick=e=>{if(!moved||e.detail===0)poke();moved=false};
+const p=(get('rlp_pet')||'').split(',').map(parseFloat);
+isNaN(p[1])?place(innerWidth-116,innerHeight-200):place(p[0],p[1]);
+addEventListener('resize',()=>place(parseFloat(pet.style.left),parseFloat(pet.style.top)));
+const show=v=>{pet.style.display=v?'':'none';set('rlp_pet_on',v?'1':'0')};show(get('rlp_pet_on')!=='0');
+btn.onclick=()=>panel.hidden=!panel.hidden;
+panel.onclick=e=>{const b=e.target.closest('button');if(!b)return;b.id==='petToggle'?show(pet.style.display==='none'):b.dataset.ch?(setChar(b.dataset.ch),show(true)):b.id==='mute'?mute():b.id==='cek'?remind():apply(b.dataset.id)};
+apply(get('rlp_skin')||'');
+})();
+</script>
+</body>
 </html>
