@@ -3202,6 +3202,7 @@ NOTIFY pgrst, 'reload schema';`;
     const [isLoading, setIsLoading] = (0, import_react3.useState)(false);
     const [isSaving, setIsSaving] = (0, import_react3.useState)(false);
     const [toast, setToast] = (0, import_react3.useState)(null);
+    window.__rlpToast = toast;
     const [reagentSearch, setReagentSearch] = (0, import_react3.useState)("");
     const [reagentCatFilter, setReagentCatFilter] = (0, import_react3.useState)("all");
     const [reagentStatusFilter, setReagentStatusFilter] = (0, import_react3.useState)("all");
@@ -3319,6 +3320,7 @@ NOTIFY pgrst, 'reload schema';`;
     const toastTimerRef = (0, import_react3.useRef)(null);
     const greetingTimerRef = (0, import_react3.useRef)(null);
     const accessToken = (authSession == null ? void 0 : authSession.access_token) || "";
+    window.__rlpSb = { url: supabaseUrl, key: supabaseKey, token: accessToken };
     const isLoggedIn = Boolean((_a = authSession == null ? void 0 : authSession.user) == null ? void 0 : _a.id);
     (0, import_react3.useEffect)(() => {
       const handleAuthSessionUpdated = (event) => {
@@ -9860,12 +9862,12 @@ html[data-skin][data-theme=light] .min-h-screen{background:var(--sp) var(--lt)!i
 html[data-skin]:not([data-theme=light]) :is(.no-print.h-screen,.no-print.sticky.top-0.border-b,[class*="bg-[#0A2145]"]){background-color:var(--pn)!important;border-color:var(--ac)!important}
 html[data-skin] [class~="bg-[#087CFF]"]{background-color:var(--ac)!important}
 }
-#skBtn{position:fixed;right:14px;bottom:14px;z-index:9998;padding:10px 16px;border-radius:99px;background:#111c33;color:#fff;border:2px solid #d9a441;font-weight:700}
-#skPanel{position:fixed;right:14px;bottom:68px;z-index:9999;width:230px;max-height:70vh;overflow:auto;padding:10px;border-radius:14px;background:#111c33;color:#fff;box-shadow:0 12px 30px #0008}
-#skPanel[hidden]{display:none}
-#skPanel button{display:flex;gap:8px;align-items:center;width:100%;padding:7px;border-radius:8px;text-align:left;font-size:13px}
-#skPanel button:hover,#skPanel button[aria-pressed=true]{background:#ffffff22}
-#skPanel i{width:20px;height:20px;border-radius:50%;border:2px solid #fff8}
+:is(#skBtn,#mBtn){position:fixed;right:14px;bottom:14px;z-index:9998;padding:10px 16px;border-radius:99px;background:#111c33;color:#fff;border:2px solid #d9a441;font-weight:700}
+:is(#skPanel,#mPanel){position:fixed;right:14px;bottom:68px;z-index:9999;width:230px;max-height:70vh;overflow:auto;padding:10px;border-radius:14px;background:#111c33;color:#fff;box-shadow:0 12px 30px #0008}
+:is(#skPanel,#mPanel)[hidden]{display:none}
+:is(#skPanel,#mPanel) button{display:flex;gap:8px;align-items:center;width:100%;padding:7px;border-radius:8px;text-align:left;font-size:13px}
+:is(#skPanel,#mPanel) button:hover,:is(#skPanel,#mPanel) button[aria-pressed=true]{background:#ffffff22}
+:is(#skPanel,#mPanel) i{width:20px;height:20px;border-radius:50%;border:2px solid #fff8}
 #pet{position:fixed;z-index:9997;width:96px;height:112px;touch-action:none;cursor:grab;user-select:none;background:none;border:0;padding:0}
 #pet svg{width:100%;height:100%;overflow:visible;animation:bob 2.6s ease-in-out infinite}
 #pet.drag{cursor:grabbing}#pet.drag svg{animation:swing .5s ease-in-out infinite alternate}
@@ -9884,7 +9886,40 @@ html[data-skin^=batik] #pet .hat{display:inline}
 @keyframes shake{25%{transform:translateX(-5px) rotate(-6deg)}75%{transform:translateX(5px) rotate(6deg)}}
 
 @keyframes rise{from{transform:translateY(0);opacity:1}to{transform:translateY(-26px);opacity:0}}
-@media print{#skBtn,#skPanel,#pet{display:none!important}}
+#pet .x,#pet .tear,#pet .zz{display:none}#pet .poked .eye{display:none}#pet .poked :is(.x,.tear){display:inline}
+#pet .tear{animation:drip .8s ease-in infinite}#pet.sleepy .zz{display:inline}#pet.sleepy .zz text{animation:zed 2.4s ease-in-out infinite both}
+#pet .lid,#pet .happy,#pet .nb,#pet .eat{display:none}#pet.sleepy .eye,#pet.eating .eye,#pet.eating .rest{display:none}#pet.sleepy .lid,#pet.eating .happy,#pet.eating .eat{display:inline}
+#pet.sleepy svg{transform-origin:50% 100%;animation:nod 3.4s ease-in-out infinite}#pet.sleepy:not(.yawn) .nb{display:inline;transform-box:fill-box;transform-origin:0 50%;animation:breathe 2.4s ease-in-out infinite}#pet.yawn .m,#pet.eating .m{fill:#7f1d1d}
+#pet.eating .nom{animation:nom .3s infinite alternate}#pet.eating .bite{transform-box:fill-box;transform-origin:100% 100%;animation:bite 2.4s steps(4) infinite}#pet.eating .crumb{animation:drip .8s ease-in infinite}#pet.eating .liq{transform-box:fill-box;transform-origin:center;animation:puff .3s infinite alternate}
+@keyframes zed{0%{opacity:0;transform:translateY(8px)}40%{opacity:1}100%{opacity:0;transform:translateY(-10px)}}@keyframes nod{0%,100%{transform:rotate(-3deg)}60%{transform:rotate(10deg) translateY(4px)}72%{transform:rotate(0)}}@keyframes breathe{0%,100%{transform:scale(.3)}50%{transform:scale(1)}}
+@keyframes nom{to{transform:translate(-2px,-3px)}}@keyframes bite{to{transform:scale(.15)}}@keyframes puff{to{transform:scale(1.06,1.12)}}#pet.angry .bub{animation-duration:.6s}
+#pet .tail{transform-origin:64px 100px;animation:wag 1.2s ease-in-out infinite alternate}#pet.angry .tail{animation-duration:.2s}
+#pet.eating .m{transform-box:fill-box;transform-origin:center;animation:chew .25s infinite alternate}
+@keyframes wag{from{transform:rotate(-10deg)}to{transform:rotate(16deg)}}@keyframes chew{to{transform:scaleY(.3)}}@keyframes drip{to{transform:translateY(22px);opacity:0}}
+@media screen{
+html[data-skin=hyperglass] body{background:var(--bg)!important}html[data-skin=hyperglass][data-theme=light] body{background:var(--lt)!important}
+html[data-skin=hyperglass] body::before{content:"";position:fixed;inset:-15%;z-index:-1;pointer-events:none;background:var(--sp);animation:hg 14s ease-in-out infinite alternate}
+html[data-skin=hyperglass][data-skin] .min-h-screen{background:transparent!important}
+html[data-skin=hyperglass] :is(.no-print.h-screen,.no-print.sticky.top-0.border-b,[class*="bg-[#0A2145]"],.bg-white.border-slate-200.shadow-sm),html[data-skin=hyperglass] :is(:is(#skPanel,#mPanel),:is(#skBtn,#mBtn)){backdrop-filter:blur(22px) saturate(180%);-webkit-backdrop-filter:blur(22px) saturate(180%);border-color:#ffffff40!important;box-shadow:inset 0 1px 0 #ffffff40,0 12px 32px #0003!important}
+html[data-skin=hyperglass][data-theme=light] :is(.no-print.h-screen,.no-print.sticky.top-0.border-b,.bg-white.border-slate-200.shadow-sm){background-color:#ffffff8c!important}
+}
+@keyframes hg{to{transform:translate(8%,6%) rotate(8deg) scale(1.1)}}
+@media(prefers-reduced-motion:reduce){body::before{animation:none!important}}
+#mBtn{right:120px}
+#pet.no svg{animation:no .5s ease-in-out 4}#pet.yes svg{animation:hop .6s 2}#pet.yes .eye{display:none}#pet.yes .happy{display:inline}#pet.yes .m{fill:#7f1d1d}@keyframes no{25%{transform:rotate(-16deg)}75%{transform:rotate(16deg)}}
+#pet[data-wx]::before{position:absolute;top:calc(-20px*var(--z,1));left:calc(-10px*var(--z,1));font-size:calc(34px*var(--z,1));pointer-events:none}
+#pet[data-wx=hujan]::before{content:"☂️"}#pet[data-wx=petir]::before{content:"⛈️"}#pet[data-wx=panas]::before{content:"☀️"}#pet[data-wx=dingin]::before{content:"❄️"}#pet[data-wx=cerah]::before{content:"🌤️"}
+#pet:is([data-wx=hujan],[data-wx=petir],[data-wx=panas])::after{content:"💧 💧 💧";position:absolute;left:0;right:0;top:0;white-space:nowrap;font-size:calc(11px*var(--z,1));animation:drip .8s linear infinite;pointer-events:none}
+#pet[data-wx=panas]::after{content:"💦";left:auto;top:25%;font-size:calc(22px*var(--z,1))}
+#pet[data-wx=panas] svg{filter:saturate(1.6) sepia(.3) hue-rotate(-12deg)}#pet:where([data-wx=dingin],[data-wx=petir]) svg{animation:shake .4s linear infinite}
+#pet svg.fx{position:absolute;left:0;top:0;animation:none;filter:none;pointer-events:none}#pet.broken svg:not(.fx),#pet.split svg:not(.fx){visibility:hidden}#pet.attack .mad{display:inline}
+#pet.attack svg:not(.fx){animation:lunge 9s both}#pet .sh{transform-box:fill-box;transform-origin:center;animation:fly 1s ease-out forwards}#pet .pud,#pet .pop,#pet .host{transform-box:fill-box;transform-origin:center}
+#pet .pud{animation:pop .8s both}#pet .pop{animation:pop .4s both}#pet .host{animation:host 9s both}#pet .cell{animation:infect 1s 3s forwards}#pet .dna{animation:dna 1.6s 1.4s both}
+@keyframes fly{to{transform:translate(var(--x),var(--y)) rotate(var(--r,0deg))}}@keyframes pop{from{transform:scale(0)}}@keyframes infect{to{fill:#e9d5ff}}
+@keyframes host{0%{transform:scale(0)}8%,75%{transform:scale(1)}78%{transform:scale(1.2)}86%,100%{transform:scale(1.4);opacity:0}}
+@keyframes dna{0%{transform:translate(104px,62px);opacity:0}10%,90%{opacity:1}100%{transform:translate(158px,62px);opacity:0}}
+@keyframes lunge{0%,50%,100%{transform:none}12%,35%{transform:translateX(calc(var(--d)*40%))}}
+@media print{:is(#skBtn,#mBtn),:is(#skPanel,#mPanel),#pet{display:none!important}body::before{display:none!important}}
 @media(prefers-reduced-motion:reduce){#pet svg,#pet svg *{animation:none!important}}
 </style>
 <script>
@@ -9899,72 +9934,148 @@ const T={'':['Asli'],
 'batik-kawung':['Batik Kawung','#241207','#3b1f0e','#fbf1dc','#a8611c',kawung],
 'batik-mega':['Batik Mega Mendung','#071a3d','#0f2c5c','#e8f1fd','#1d5fbf',mega],
 'batik-parang':['Batik Parang','#1d0f0a','#35180f','#f8ebe2','#9a3412',parang],
+hyperglass:['HyperGlass','#0b1026','rgba(255,255,255,.09)','#e8eefc','#4f46e5','radial-gradient(circle at 18% 22%,#22d3ee77,transparent 38%),radial-gradient(circle at 82% 18%,#a855f777,transparent 40%),radial-gradient(circle at 72% 82%,#ec489966,transparent 42%),radial-gradient(circle at 22% 80%,#4f46e588,transparent 42%)'],
 laut:['Laut Dalam','#04202b','#0a3442','#e6f7f8','#0e7c86','none'],
 hutan:['Hutan Lab','#0b1f14','#143221','#ecf7ee','#2f7d4a','none'],
 senja:['Senja','#2a1020','#441a30','#fff0ea','#c2410c','radial-gradient(circle at 90% 0,#f9731655,transparent 50%)'],
 aurora:['Aurora Ungu','#130f2e','#221b4a','#f2effe','#7c3aed','radial-gradient(circle at 20% 0,#22d3a544,transparent 45%)']};
-const get=k=>{try{return localStorage.getItem(k)}catch(e){return null}},set=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+const get=k=>{try{return localStorage.getItem(k)}catch(e){return null}},set=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}window.__rlpSave&&window.__rlpSave(k)};
 const root=document.documentElement,add=h=>{document.body.insertAdjacentHTML('beforeend',h);return document.body.lastElementChild};
 const btn=add('<button id="skBtn" type="button">🎨 Tema</button>'),panel=add('<div id="skPanel" hidden></div>');
 function apply(id){const t=T[id]||T[''];if(!t[1]){root.removeAttribute('data-skin')}else{root.dataset.skin=id;['--bg','--pn','--lt','--ac','--sp'].forEach((v,i)=>root.style.setProperty(v,t[i+1]))}set('rlp_skin',id);panel.querySelectorAll('[data-id]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.id===id))}
 panel.innerHTML=Object.entries(T).map(([id,t])=>`<button type="button" data-id="${id}"><i style="background:${t[4]||'#087CFF'}"></i>${t[0]}</button>`).join('')+'<button type="button" id="petToggle">👁 Tampilkan / sembunyikan maskot</button>';
 const spikes=[0,45,90,135,180,225,270,315].map(a=>`<g transform="rotate(${a} 48 62)"><path d="M48 32V18" stroke="#7e22ce" stroke-width="5"/><circle cx="48" cy="17" r="6" fill="#f472b6"/></g>`).join('');
 const C={
-labu:{n:'🧪 Si Labu',ey:66,my:83,hat:0,f:880,w:'sine',p:1.5,k:[1,1.2,1,1.3],b:'<path d="M36 14h24v24l26 52q7 18-12 18H22Q3 108 10 90l26-52z" fill="#e0f2fe" stroke="#0f172a" stroke-width="3"/><path class="liq" fill="#22d3a5" d="M24 66q12-7 24 0t24 0l12 25q5 14-10 14H22Q7 105 12 91z"/><rect x="32" y="9" width="32" height="8" rx="4" fill="#64748b"/>'},
-panda:{n:'🐼 Si Panda',ey:60,my:82,hat:16,f:240,w:'triangle',p:.6,k:[1.5,1,1.4,.8],b:'<g fill="#111"><circle cx="18" cy="28" r="15"/><circle cx="78" cy="28" r="15"/><ellipse cx="24" cy="104" rx="14" ry="8"/><ellipse cx="72" cy="104" rx="14" ry="8"/></g><circle cx="48" cy="64" r="42" fill="#fff" stroke="#111" stroke-width="3"/><g fill="#111"><ellipse cx="34" cy="60" rx="14" ry="15"/><ellipse cx="62" cy="60" rx="14" ry="15"/><ellipse cx="48" cy="74" rx="5" ry="3"/></g><g class="liq" fill="#f9a8d4"><circle cx="17" cy="80" r="6"/><circle cx="79" cy="80" r="6"/></g>'},
+labu:{n:'🧪 Si Labu',ey:66,my:83,hat:0,f:880,w:'sine',p:1.5,k:[1,1.2,1,1.3],top:[[44,6,3,0],[55,4,2,.5],[49,8,4,1],[40,2,2,1.3]].map(([x,y,r,d])=>`<circle class="bub" cx="${x}" cy="${y}" r="${r}" fill="#7dd3fc" style="animation-delay:${d}s"/>`).join(''),b:'<path d="M36 14h24v24l26 52q7 18-12 18H22Q3 108 10 90l26-52z" fill="#e0f2fe" stroke="#0f172a" stroke-width="3"/><path class="liq" fill="#22d3a5" d="M24 66q12-7 24 0t24 0l12 25q5 14-10 14H22Q7 105 12 91z"/><rect x="32" y="9" width="32" height="8" rx="4" fill="#64748b"/>'},
+panda:{n:'🐼 Si Panda Merah',ey:56,my:77,hat:18,f:240,w:'triangle',p:.6,k:[1.5,1,1.4,.8],b:'<g class="tail" fill="none" stroke-width="18"><path d="M64 100Q98 108 94 66" stroke="#c2410c" stroke-linecap="round"/><path d="M64 100Q98 108 94 66" stroke="#fdba74" stroke-dasharray="7 9" stroke-dashoffset="-10"/></g><ellipse cx="46" cy="94" rx="25" ry="19" fill="#9a3412"/><g fill="#431407"><ellipse cx="30" cy="110" rx="11" ry="6"/><ellipse cx="62" cy="110" rx="11" ry="6"/></g><path d="M13 48L9 16L38 30ZM83 48L87 16L58 30Z" fill="#9a3412" stroke="#fff7ed" stroke-width="5" stroke-linejoin="round"/><ellipse cx="48" cy="60" rx="39" ry="34" fill="#ea580c"/><g class="liq" fill="#fff7ed"><ellipse cx="18" cy="70" rx="9" ry="11"/><ellipse cx="78" cy="70" rx="9" ry="11"/></g><g fill="#fff7ed"><ellipse cx="35" cy="40" rx="7" ry="4"/><ellipse cx="61" cy="40" rx="7" ry="4"/><ellipse cx="48" cy="76" rx="18" ry="13"/></g><ellipse cx="48" cy="68" rx="5" ry="3.5" fill="#1c1917"/>',
+top:'<g class="rest"><path d="M18 104L68 90" stroke="#4d7c0f" stroke-width="7" stroke-linecap="round"/><path d="M34 96l3 9M50 91l3 9" stroke="#365314" stroke-width="2"/><path d="M68 90q14-18 24-8q-10 14-24 8zM68 90q-4-16 8-22q8 12-8 22z" fill="#65a30d"/><g fill="#431407"><ellipse cx="32" cy="100" rx="8" ry="6"/><ellipse cx="55" cy="94" rx="8" ry="6"/></g></g><g class="eat"><path d="M24 90Q32 106 54 96M76 88Q82 102 66 107" fill="none" stroke="#431407" stroke-width="11" stroke-linecap="round"/><g class="nom"><path d="M72 112L58 86" stroke="#4d7c0f" stroke-width="7" stroke-linecap="round"/><path class="bite" d="M58 86q-4-11-16-5q6 11 16 5z" fill="#65a30d"/><path d="M60 89q14-12 24-4q-12 12-24 4z" fill="#84cc16"/></g><g fill="#431407"><ellipse cx="57" cy="97" rx="8" ry="6"/><ellipse cx="66" cy="107" rx="8" ry="6"/></g><g fill="#65a30d"><circle class="crumb" cx="40" cy="86" r="2.5"/><circle class="crumb" cx="49" cy="90" r="2" style="animation-delay:.4s"/></g></g>'},
 kuman:{n:'🦠 Si Kuman',ey:58,my:80,hat:18,f:1300,w:'square',p:1.9,k:[1,1.6,.8,1.8,1],b:'<path class="wig" d="M22 50q-20-8-12-20M22 80q-24 2-18 20M74 50q20-8 12-20M74 80q24 2 18 20" fill="none" stroke="#4d7c0f" stroke-width="4" stroke-linecap="round"/><rect class="liq" x="18" y="24" width="60" height="84" rx="30" fill="#a3e635" stroke="#3f6212" stroke-width="3"/><g fill="#4d7c0f"><circle cx="30" cy="92" r="5"/><circle cx="64" cy="96" r="3"/><circle cx="66" cy="38" r="4"/></g>'},
 virus:{n:'👾 Si Virus',ey:56,my:76,hat:22,f:500,w:'sawtooth',p:.2,k:[2,.6,1.8,.5,2.2],b:`<g class="spin">${spikes}</g><circle class="liq" cx="48" cy="62" r="32" fill="#c084fc" stroke="#581c87" stroke-width="3"/>`}};
-const svg=c=>`<span id="say"></span><svg viewBox="0 0 96 112">${c.b}<g class="eye">${[37,59].map(x=>`<circle cx="${x}" cy="${c.ey}" r="9" fill="#fff" stroke="#111"/>`).join('')}<g class="pup">${[37,59].map(x=>`<circle cx="${x}" cy="${c.ey}" r="4"/>`).join('')}</g></g><path class="m" d="M38 ${c.my}q10 10 20 0" fill="none" stroke="#111" stroke-width="3" stroke-linecap="round"/><path class="mad" d="M27 ${c.ey-17}l18 9M69 ${c.ey-17}l-18 9" stroke="#111" stroke-width="5"/><text class="mad" x="72" y="${c.ey-32}" font-size="20">💢</text><path class="hat" transform="translate(0 ${c.hat})" d="M29 13Q31-8 50-6T68 13Q48 4 29 13z" fill="#7c3f12" stroke="#d9a441" stroke-width="2"/></svg>`;
+const svg=c=>`<span id="say"></span><svg viewBox="0 0 96 112">${c.b}${[37,59].map((x,i)=>`<g class="e"><g class="eye"><circle cx="${x}" cy="${c.ey}" r="9" fill="#fff" stroke="#111"/><g class="pup"><circle cx="${x}" cy="${c.ey}" r="4"/></g></g><path class="x" d="M${i?65:31} ${c.ey-6}l${i?-11:11} 6l${i?11:-11} 6" fill="none" stroke="#111" stroke-width="3.5"/><path class="lid" d="M${x-8} ${c.ey}q8 8 16 0" fill="none" stroke="#111" stroke-width="3" stroke-linecap="round"/><path class="happy" d="M${x-8} ${c.ey+3}q8-11 16 0" fill="none" stroke="#111" stroke-width="3" stroke-linecap="round"/><circle class="tear" cx="${x}" cy="${c.ey+10}" r="3.5" fill="#38bdf8"/></g>`).join('')}<path class="m" d="M38 ${c.my}q10 10 20 0" fill="none" stroke="#111" stroke-width="3" stroke-linecap="round"/><path class="mad" d="M27 ${c.ey-17}l18 9M69 ${c.ey-17}l-18 9" stroke="#111" stroke-width="5"/><text class="mad" x="72" y="${c.ey-32}" font-size="20">💢</text><g class="zz" fill="#60a5fa" font-weight="700">${[[68,20,11],[77,32,15],[88,46,20]].map(([x,y,f],i)=>`<text x="${x}" y="${c.ey-y}" font-size="${f}" style="animation-delay:${i*.7}s">Z</text>`).join('')}</g><circle class="nb" cx="58" cy="${c.my-5}" r="8" fill="#bae6fdaa" stroke="#38bdf8"/><path class="hat" transform="translate(0 ${c.hat})" d="M29 13Q31-8 50-6T68 13Q48 4 29 13z" fill="#7c3f12" stroke="#d9a441" stroke-width="2"/>${c.top||''}</svg>`;
+let last=Date.now(),mood='',pk,yt,busy=false,bt=[],hit=0;
 let ch=C[get('rlp_char')]?get('rlp_char'):'labu',muted=get('rlp_mute')==='1',ac,clicks=[],angry=false,tm,am,rt=[],who=null,moved=false,start=null;
 const pet=add('<button id="pet" type="button" aria-label="Maskot"></button>'),$=s=>pet.querySelector(s);
 const talk=(s,ms=2500)=>{$('#say').textContent=s;clearTimeout(tm);tm=setTimeout(()=>$('#say').textContent='',ms)};
 const locked=()=>navigator.userActivation&&!navigator.userActivation.hasBeenActive;
-function tone(a,b,t,d,w,v=.1){if(muted||locked())return;ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume();const o=ac.createOscillator(),g=ac.createGain(),s=ac.currentTime+t;o.type=w;o.frequency.setValueAtTime(a,s);o.frequency.exponentialRampToValueAtTime(b,s+d);g.gain.setValueAtTime(v,s);g.gain.exponentialRampToValueAtTime(.001,s+d);o.connect(g).connect(ac.destination);o.start(s);o.stop(s+d)}
+function tone(a,b,t,d,w,v=.1){if(muted||locked())return;ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume();const o=ac.createOscillator(),g=ac.createGain(),s=ac.currentTime+t;o.type=w;o.frequency.setValueAtTime(a,s);o.frequency.exponentialRampToValueAtTime(b,s+d);g.gain.setValueAtTime(v*vol,s);g.gain.exponentialRampToValueAtTime(.001,s+d);o.connect(g).connect(ac.destination);o.start(s);o.stop(s+d)}
 const SFX={geli:()=>C[ch].k.forEach((m,i)=>tone(C[ch].f*m,C[ch].f*m*1.5,i*.09,.08,C[ch].w)),
 marah:()=>[0,1,2].forEach(i=>tone(C[ch].f*.5,C[ch].f*.2,i*.17,.15,'sawtooth')),
 sapa:()=>[523,659,784,1047].forEach((f,i)=>tone(f,f,i*.11,.14,'sine',.15)),
 ed:()=>[0,.36].forEach(t=>{tone(988,988,t,.15,'square',.06);tone(740,740,t+.17,.15,'square',.06)}),
 stok:()=>[660,520,390].forEach((f,i)=>tone(f,f*.85,i*.2,.17,'triangle',.2))};
-function speak(s){if(muted||locked()||!window.speechSynthesis)return;const u=new SpeechSynthesisUtterance(s);u.lang='id-ID';u.pitch=C[ch].p;speechSynthesis.speak(u)}
+let vol=+(get('rlp_vol')??1),gender=get('rlp_gender')||'f',chain=Promise.resolve(),gen=0,cur=null;
+const TP={labu:8,panda:-12,kuman:22,virus:-22};
+async function audioFor(text){const id='https://rlp.suara/'+[gender,ch,encodeURIComponent(text)].join('/');let c;try{c=await caches.open('rlp-suara');const h=await c.match(id);if(h)return h.blob()}catch(e){}
+ const b=window.__rlpSb;if(!b||!b.token)throw 0;const r=await fetch(b.url.replace(/\/+$/,'')+'/functions/v1/suara-maskot',{method:'POST',headers:{apikey:b.key,Authorization:'Bearer '+b.token,'Content-Type':'application/json'},body:JSON.stringify({text,gender,pitch:TP[ch]})});
+ if(!r.ok)throw 0;try{await c.put(id,r.clone())}catch(e){}return r.blob()}
+const play=b=>new Promise((ok,no)=>{const u=URL.createObjectURL(b);cur=new Audio(u);cur.volume=vol;cur.onended=()=>{URL.revokeObjectURL(u);ok()};cur.onerror=no;cur.play().catch(no)});
+const browserSay=t=>new Promise(ok=>{if(!window.speechSynthesis)return ok();const u=new SpeechSynthesisUtterance(t);u.lang='id-ID';u.voice=speechSynthesis.getVoices().find(v=>v.lang.startsWith('id'))||null;u.pitch=C[ch].p;u.volume=vol;u.onend=u.onerror=ok;speechSynthesis.speak(u)});
+function speak(t){if(muted||locked())return;const g=gen;chain=chain.then(async()=>{if(g!==gen)return;try{const b=await audioFor(t);if(g===gen)await play(b)}catch(e){if(g===gen)await browserSay(t)}})}
 const announce=(s,k)=>{talk(s,6000);SFX[k]();speak(s)};
-const stop=()=>{rt.forEach(clearTimeout);rt=[];window.speechSynthesis&&speechSynthesis.cancel()};
+const stop=()=>{rt.forEach(clearTimeout);rt=[];gen++;chain=Promise.resolve();cur&&cur.pause();window.speechSynthesis&&speechSynthesis.cancel()};
 function remind(){const now=Date.now(),lim=now+90*864e5,ex=[],soon=[],low=[];
  (window.__rlpItems||[]).forEach(it=>{const l=(it.lots||[]).filter(x=>+x.qty>0),t=l.map(x=>Date.parse(x.expDate)).filter(Boolean);
   if(t.some(d=>d<now))ex.push(it.name);else if(t.some(d=>d<=lim))soon.push(it.name);
   if(+it.minStock>0&&l.reduce((a,x)=>a+ +x.qty,0)<=+it.minStock)low.push(it.name)});
- const m=[[ex,'sudah kedaluwarsa','ed'],[soon,'mendekati ED','ed'],[low,'stoknya sedikit','stok']].filter(x=>x[0].length).map(([a,s,k])=>[`${a.length} reagen ${s}, contohnya ${a[0]}.`,k]);
+ const m=[[ex,'sudah kedaluwarsa','ed'],[soon,'mendekati ED','ed'],[low,'stoknya sedikit','stok']].filter(x=>x[0].length).map(([a,s,k])=>[`Eh, ada ${a.length} reagen yang ${s}, contohnya ${a[0]}. Tolong dicek ya.`,k]);
  if(!m.length)m.push(['Aman! Tidak ada peringatan ED atau stok.','sapa']);
  stop();m.forEach(([s,k],i)=>rt.push(setTimeout(()=>announce(s,k),i*6500)))}
 function greet(u){const h=new Date().getHours(),w=h>=4&&h<11?'pagi':h>=11&&h<15?'siang':h>=15&&h<18?'sore':'malam';
- stop();announce(`Selamat ${w}, ${u.full_name||u.username||String(u.email||'').split('@')[0]}!`,'sapa');rt.push(setTimeout(remind,5000))}
+ stop();announce(`Selamat ${w}, ${u.full_name||u.username||String(u.email||'').split('@')[0]}! Senang bertemu lagi, semangat di lab ya!`,'sapa');rt.push(setTimeout(remind,5000))}
 setInterval(()=>{const u=window.__rlpProfile,id=u?u.id||u.email:null;if(id===who)return;who=id;stop();if(!id)return;greet(u);if(locked())addEventListener('click',()=>who===id&&greet(u),{once:true})},1000);
 setInterval(()=>who&&remind(),18e5);
-function setChar(k){ch=k;set('rlp_char',k);clearTimeout(am);angry=false;clicks=[];pet.classList.remove('angry');pet.innerHTML=svg(C[k]);}
+function setChar(k){ch=k;set('rlp_char',k);clearTimeout(am);done();angry=false;clicks=[];mood='';last=Date.now();pet.classList.remove('angry','sleepy','eating');pet.innerHTML=svg(C[k]);}
 setChar(ch);
 (function blink(){setTimeout(()=>{const once=()=>{pet.classList.add('blink');setTimeout(()=>pet.classList.remove('blink'),130)};once();if(Math.random()<.25)setTimeout(once,300);blink()},2000+Math.random()*3500)})();
-const mute=()=>{muted=!muted;set('rlp_mute',muted?'1':'0');muted&&window.speechSynthesis&&speechSynthesis.cancel();talk(muted?'Suara mati 🤫':'Suara hidup 🔊')};
+const mute=()=>{muted=!muted;set('rlp_mute',muted?'1':'0');muted&&stop();talk(muted?'Suara mati 🤫':'Suara hidup 🔊')};
 panel.insertAdjacentHTML('beforeend',Object.entries(C).map(([k,c])=>`<button type="button" data-ch="${k}">${c.n}</button>`).join('')+'<button type="button" id="cek">🔔 Cek ED & stok</button><button type="button" id="mute">🔊 Suara hidup / mati</button>');
-const place=(x,y)=>{pet.style.left=Math.max(0,Math.min(innerWidth-96,x))+'px';pet.style.top=Math.max(0,Math.min(innerHeight-112,y))+'px'};
-function poke(){const n=Date.now();clicks=clicks.filter(c=>n-c<3000);clicks.push(n);
- if(clicks.length>=5||angry){angry=true;pet.classList.add('angry');$('.m').setAttribute('d',`M38 ${C[ch].my+6}q10-12 20 0`);SFX.marah();
-  talk(clicks.length>=8?'Aku pindah saja!':'Jangan ganggu! 😡');
+panel.insertAdjacentHTML('beforeend','<label style="display:block;padding:7px;font-size:13px">Suara <select id="vg" style="color:#111"><option value="f">Perempuan</option><option value="m">Laki-laki</option></select><br>Volume <input id="vv" type="range" min="0" max="1" step="0.1"></label>');
+const vg=panel.querySelector('#vg'),vv=panel.querySelector('#vv');vg.value=gender;vv.value=vol;
+vg.onchange=()=>{gender=vg.value;set('rlp_gender',gender);stop();speak('Halo, ini suara baruku.')};
+vv.oninput=()=>{vol=+vv.value;set('rlp_vol',vol);if(cur)cur.volume=vol};
+const place=(x,y)=>{pet.style.left=Math.max(0,Math.min(innerWidth-(pet.offsetWidth||96),x))+'px';pet.style.top=Math.max(0,Math.min(innerHeight-(pet.offsetHeight||112),y))+'px'};
+const setMouth=d=>$('.m').setAttribute('d',d),smile=()=>`M38 ${C[ch].my}q10 10 20 0`,sad=()=>`M38 ${C[ch].my+6}q10-12 20 0`;
+const unpoke=()=>{clearTimeout(pk);pet.querySelectorAll('.poked').forEach(g=>g.classList.remove('poked'))};
+function setMood(m){if(m===mood)return;mood=m;clearTimeout(yt);pet.classList.remove('yawn');['sleepy','eating'].forEach(k=>pet.classList.toggle(k,m===k));const y=C[ch].my,free=!$('#say').textContent;
+ setMouth(m==='sleepy'?`M41 ${y}q7-9 14 0q-7 18-14 0z`:m==='eating'?`M41 ${y}q7 12 14 0z`:smile());
+ if(m==='sleepy'){pet.classList.add('yawn');yt=setTimeout(()=>{pet.classList.remove('yawn');setMouth(`M44 ${y+3}q4 4 8 0`)},2200);free&&talk('Hoaaam… ngantuk…');tone(520,180,0,1.1,'sine',.07)}
+ if(m==='eating')free&&talk('Nyam… nyam… bambunya enak!')}
+setInterval(()=>{if(mood==='eating')[0,.45].forEach(t=>tone(190,90,t,.07,'square',.04));if(angry||busy||start||$('.poked'))return;const t=(Date.now()-last)/1000%75;setMood(t>=45?'sleepy':ch==='panda'&&(t>=8&&t<16||t>=25&&t<33)?'eating':'')},1000);
+function force(m){if(angry||busy)return;if(m==='eating'&&ch!=='panda')setChar('panda');show(true);unpoke();setMood('');last=Date.now()-(m==='sleepy'?45000:8000);setMood(m);mp.hidden=true}
+panel.insertAdjacentHTML('beforeend','<button type="button" id="feed">🎋 Beri makan panda</button><button type="button" id="nap">😴 Tidurkan maskot</button>');
+function poke(e){if(busy)return;const n=Date.now(),was=mood;last=n;setMood('');
+ if(angry&&ch==='labu'){clearTimeout(am);if(++hit<2){SFX.marah();talk('Awas, aku sudah retak!');fx('<path d="M48 18l-6 24 13 10-12 18 11 14-5 20M43 42L27 56M55 52l15 9" fill="none" stroke="#0f172a" stroke-width="2.5"/>');am=setTimeout(calm,5000)}else smash();return}
+ if(was==='sleepy'){talk('Hah?! Aku bangun!');SFX.geli();return}
+ const eye=[...pet.querySelectorAll('.e')].find(g=>{const r=g.querySelector('.eye').getBoundingClientRect();return r.width&&Math.hypot(e.clientX-r.left-r.width/2,e.clientY-r.top-r.height/2)<=r.width/2+2});
+ clicks=clicks.filter(c=>n-c<3000);clicks.push(n);
+ if(clicks.length>=5||angry){angry=true;unpoke();pet.classList.add('angry');setMouth(sad());SFX.marah();
+  talk(ch==='labu'?'Jangan ganggu! Nanti aku pecah!':clicks.length>=8?'Aku pindah saja!':'Jangan ganggu! 😡');
   if(clicks.length>=8){place(Math.random()*innerWidth,Math.random()*innerHeight);clicks=[]}
-  clearTimeout(am);am=setTimeout(()=>{angry=false;clicks=[];pet.classList.remove('angry');$('.m').setAttribute('d',`M38 ${C[ch].my}q10 10 20 0`);talk('Sudah tenang… maaf ya.')},5000);return}
+  clearTimeout(am);am=setTimeout(calm,5000);return}
+ if(eye){eye.classList.add('poked');setMouth(sad());talk('Aduh! Mataku kecolok! 😣');tone(1200,300,0,.3,'sawtooth',.09);tone(500,250,.32,.3,'sine');
+  clearTimeout(pk);pk=setTimeout(()=>{unpoke();setMouth(smile())},2500);return}
  pet.classList.remove('hop');void pet.offsetWidth;pet.classList.add('hop');SFX.geli();talk(['Hihihi, geli!','Aduh, geli!','Hehe, lagi dong!','Wkwk, ampun!'][Math.random()*4|0])}
 pet.addEventListener('animationend',e=>{if(e.animationName==='hop')pet.classList.remove('hop')});
 pet.onpointerdown=e=>{const r=pet.getBoundingClientRect();start={x:e.clientX,y:e.clientY,dx:e.clientX-r.left,dy:e.clientY-r.top};moved=false;pet.setPointerCapture(e.pointerId)};
-addEventListener('pointermove',e=>{const r=pet.getBoundingClientRect(),a=Math.atan2(e.clientY-r.top-C[ch].ey,e.clientX-r.left-48);$('.pup').setAttribute('transform',`translate(${Math.cos(a)*4} ${Math.sin(a)*4})`);
- if(start&&(moved||Math.hypot(e.clientX-start.x,e.clientY-start.y)>6)){moved=true;pet.classList.add('drag');place(e.clientX-start.dx,e.clientY-start.dy)}});
+addEventListener('pointermove',e=>{const r=pet.getBoundingClientRect(),a=Math.atan2(e.clientY-r.top-C[ch].ey,e.clientX-r.left-48);pet.querySelectorAll('.pup').forEach(p=>p.setAttribute('transform',`translate(${Math.cos(a)*4} ${Math.sin(a)*4})`));
+ if(start&&(moved||Math.hypot(e.clientX-start.x,e.clientY-start.y)>6)){moved=true;last=Date.now();setMood('');pet.classList.add('drag');place(e.clientX-start.dx,e.clientY-start.dy)}});
 pet.onpointerup=()=>{if(moved){set('rlp_pet',pet.style.left+','+pet.style.top);talk(angry?'Turunkan aku! 😠':'Wah, tempat baru!')}start=null;pet.classList.remove('drag')};
 pet.onpointercancel=()=>{start=null;pet.classList.remove('drag')};
-pet.onclick=e=>{if(!moved||e.detail===0)poke();moved=false};
+pet.onclick=e=>{if(!moved||e.detail===0)poke(e);moved=false};
 const p=(get('rlp_pet')||'').split(',').map(parseFloat);
 isNaN(p[1])?place(innerWidth-116,innerHeight-200):place(p[0],p[1]);
 addEventListener('resize',()=>place(parseFloat(pet.style.left),parseFloat(pet.style.top)));
 const show=v=>{pet.style.display=v?'':'none';set('rlp_pet_on',v?'1':'0')};show(get('rlp_pet_on')!=='0');
 btn.onclick=()=>panel.hidden=!panel.hidden;
-panel.onclick=e=>{const b=e.target.closest('button');if(!b)return;b.id==='petToggle'?show(pet.style.display==='none'):b.dataset.ch?(setChar(b.dataset.ch),show(true)):b.id==='mute'?mute():b.id==='cek'?remind():apply(b.dataset.id)};
+panel.onclick=e=>{const b=e.target.closest('button');if(!b)return;b.id==='petToggle'?show(pet.style.display==='none'):b.dataset.ch?(setChar(b.dataset.ch),show(true)):b.id==='mute'?mute():b.id==='cek'?remind():b.id==='aksi'?act():b.id==='feed'?force('eating'):b.id==='nap'?force('sleepy'):apply(b.dataset.id)};
 apply(get('rlp_skin')||'');
+/* panel maskot terpisah */
+const mb=add('<button id="mBtn" type="button">🧸 Maskot</button>'),mp=add('<div id="mPanel" hidden></div>');
+[...panel.children].filter(e=>!e.dataset.id).forEach(e=>mp.append(e));mp.onclick=panel.onclick;
+mp.insertAdjacentHTML('beforeend','<label style="display:block;padding:7px;font-size:13px">Ukuran <input id="sz" type="range" min="0.5" max="2.5" step="0.1"></label>');
+const sz=mp.querySelector('#sz');
+const size=z=>{z=Math.min(2.5,Math.max(.5,z||1));pet.style.width=96*z+'px';pet.style.height=112*z+'px';pet.style.setProperty('--z',z);sz.value=z;place(parseFloat(pet.style.left),parseFloat(pet.style.top))};
+sz.oninput=()=>{size(+sz.value);set('rlp_size',sz.value)};size(+get('rlp_size'));
+btn.onclick=()=>{mp.hidden=true;panel.hidden=!panel.hidden};mb.onclick=()=>{panel.hidden=true;mp.hidden=!mp.hidden};
+/* reaksi notifikasi */
+let rx,lastN=0,seen=null;
+function react(ok,text){if(angry||busy)return;clearTimeout(rx);setMood('');last=Date.now();unpoke();pet.classList.remove('yes','no','hop');void pet.offsetWidth;pet.classList.add(ok?'yes':'no');setMouth(ok?`M32 ${C[ch].my-3}q16 24 32 0z`:sad());talk(text,4000);ok?SFX.sapa():SFX.stok();speak(text);rx=setTimeout(()=>{pet.classList.remove('yes','no');setMouth(smile())},3500)}
+function notify(m,err){m=String(m||'');if(!m||Date.now()-lastN<1200)return;lastN=Date.now();
+ if(err||/gagal|harap|wajib|tidak bisa|belum|ditolak|error/i.test(m))react(false,m.length<100?m:'Waduh, belum bisa. Cek pesannya ya.');
+ else if(/berhasil|sukses|tersimpan|terkirim/i.test(m))react(true,/order|pesan|permintaan|amprah/i.test(m)?'Selamat, orderan sudah masuk!':'Sip, berhasil!')}
+setInterval(()=>{const t=window.__rlpToast;if(t&&t.id!==seen){seen=t.id;notify(t.text,t.isError)}},300);
+document.addEventListener('invalid',()=>notify('Harap isi dulu bagian yang kosong ya.',true),true);
+const al=window.alert;window.alert=m=>{notify(m);al.call(window,m)};
+/* cuaca */
+function weather(){navigator.geolocation&&navigator.geolocation.getCurrentPosition(async p=>{try{const d=(await(await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${p.coords.latitude.toFixed(2)}&longitude=${p.coords.longitude.toFixed(2)}&current=temperature_2m,weather_code`)).json()).current,c=d.weather_code,t=d.temperature_2m,w=c>=95?'petir':c>=51?'hujan':t>=31?'panas':t<=22?'dingin':'cerah';
+ if(pet.dataset.wx===w)return;pet.dataset.wx=w;const m={petir:'Ada petir! Aku takut…',hujan:'Lagi hujan, jangan lupa payung ya!',panas:`Panas banget, ${Math.round(t)} derajat! Cek suhu penyimpanan reagen ya.`,dingin:'Brr… dingin!',cerah:'Cuacanya enak, semangat!'}[w];talk(m,5000);speak(m)}catch(e){}})}
+setInterval(()=>uid&&weather(),9e5);
+/* simpan per akun di Supabase (user_metadata) */
+const K=['rlp_skin','rlp_char','rlp_size','rlp_mute','rlp_vol','rlp_gender','rlp_pet_on'];
+let uid=null,ready=false,st;
+const api=body=>{const b=window.__rlpSb;return fetch(b.url.replace(/\/+$/,'')+'/auth/v1/user',{method:body?'PUT':'GET',headers:{apikey:b.key,Authorization:'Bearer '+b.token,'Content-Type':'application/json'},body:body&&JSON.stringify(body)})};
+function load(p){try{K.forEach(k=>p[k]==null?localStorage.removeItem(k):localStorage.setItem(k,p[k]))}catch(e){}
+ muted=p.rlp_mute==='1';vol=+(p.rlp_vol??1);gender=p.rlp_gender||'f';vg.value=gender;vv.value=vol;apply(p.rlp_skin||'');setChar(C[p.rlp_char]?p.rlp_char:'labu');size(+p.rlp_size);show(p.rlp_pet_on!=='0')}
+window.__rlpSave=k=>{if(!ready||!K.includes(k))return;clearTimeout(st);const id=uid;st=setTimeout(()=>{if(id!==uid)return;api({data:{rlp_prefs:Object.fromEntries(K.filter(k=>get(k)!=null).map(k=>[k,get(k)]))}}).then(r=>{if(!r.ok)throw 0}).catch(()=>talk('Pengaturan gagal disimpan.'))},800)};
+/* aksi khusus */
+const later=(f,ms)=>bt.push(setTimeout(f,ms)),fx=h=>pet.insertAdjacentHTML('beforeend',`<svg class="fx" viewBox="0 0 96 112">${h}</svg>`);
+function done(){bt.forEach(clearTimeout);bt=[];busy=false;hit=0;pet.classList.remove('broken','split','attack');pet.querySelectorAll('.fx').forEach(e=>e.remove())}
+const calm=()=>{done();angry=false;clicks=[];last=Date.now();pet.classList.remove('angry');setMouth(smile());talk('Sudah tenang… maaf ya.')};
+function smash(){clearTimeout(am);done();busy=true;angry=false;clicks=[];pet.classList.remove('angry');pet.classList.add('broken');
+ fx('<ellipse class="pud" cx="48" cy="104" rx="56" ry="10" fill="#22d3a5"/><path d="M36 100l8 8m0-8l-8 8M52 100l8 8m0-8l-8 8" stroke="#111" stroke-width="2.5"/>'+[[36,20,-50,72],[58,20,55,76],[30,56,-58,42],[62,56,60,44],[44,40,-10,62],[22,86,-40,14],[66,86,44,12],[44,76,14,26]].map(([x,y,dx,dy],i)=>`<path class="sh" style="--x:${dx}px;--y:${dy}px;--r:${(i%2?1:-1)*(90+i*40)}deg" d="M${x} ${y}l16 6-10 15z" fill="#e0f2fe" stroke="#0f172a" stroke-width="1.5"/>`).join(''));
+ for(let i=0;i<9;i++)tone(2200+Math.random()*2500,700,i*.035,.13,'square',.05);talk('PRANG! 💥 Aku pecah…',4000);
+ later(()=>{done();setMouth(smile());last=Date.now();pet.classList.add('hop');talk('Aku utuh lagi. Pelan-pelan ya!')},5000)}
+function attack(){busy=true;const d=pet.offsetLeft>innerWidth/2?-1:1;pet.style.setProperty('--d',d);pet.classList.add('attack');
+ fx(`<g ${d<0?'transform="translate(96 0) scale(-1 1)"':''}><g class="host"><circle class="cell" cx="164" cy="62" r="40" fill="#a7f3d0" stroke="#059669" stroke-width="3"/><circle cx="174" cy="62" r="12" fill="#34d399"/></g><path class="dna" d="M0 0q4-8 8 0t8 0t8 0" fill="none" stroke="#dc2626" stroke-width="3"/>${[0,1,2,3,4,5,6].map(i=>{const x=Math.cos(i*.9)*26,y=Math.sin(i*.9)*26;return`<g transform="translate(${164+x} ${62+y})"><g class="sh" style="--x:${x*2}px;--y:${y*2}px;animation-delay:7s"><circle class="pop" r="6" fill="#c084fc" stroke="#7e22ce" stroke-width="4" stroke-dasharray="2 3" style="animation-delay:${3.2+i*.45}s"/></g></g>`}).join('')}</g>`);
+ talk('Serang sel itu! 😈');later(()=>talk('Menyuntikkan DNA… 💉'),1500);later(()=>talk('Bereplikasi! Satu jadi banyak…'),3400);later(()=>{talk('Sel pecah! Virus baru keluar! 💥');SFX.marah()},7000);later(done,9000)}
+function fission(){busy=true;pet.classList.add('split');const V=[[44,0],[0,36],[22,0]],split=n=>n>2?'<rect x="38" y="48" width="20" height="30" rx="10" fill="#a3e635" stroke="#3f6212" stroke-width="2"/><path d="M43 58h3M50 58h3M43 66q5 5 10 0" fill="none" stroke="#111" stroke-width="2.5"/>':[-1,1].map(d=>`<g class="sh" style="--x:${d*V[n][0]}px;--y:${d*V[n][1]}px;animation-delay:${.5+n*1.6}s">${split(n+1)}</g>`).join('');
+ fx(split(0));talk('Aku mau membelah diri!');[[900,'Jadi 2!'],[2500,'Jadi 4!'],[4100,'Jadi 8! Ramai sekali!']].forEach(([t,m])=>later(()=>{talk(m);tone(400,900,0,.2,'sine',.1)},t));later(done,8000)}
+function act(){if(angry||busy)return;mp.hidden=true;show(true);setMood('');unpoke();last=Date.now()-11000;
+ ch==='virus'?attack():ch==='kuman'?fission():ch==='panda'?force('eating'):talk('Ganggu aku terus, nanti aku pecah!')}
+mp.insertAdjacentHTML('beforeend','<button type="button" id="aksi">⚡ Aksi maskot</button>');
+setInterval(()=>{if(!angry&&!busy&&!start&&(ch==='virus'||ch==='kuman')&&pet.style.display!=='none'&&Math.floor((Date.now()-last)/1000%75)===10)ch==='virus'?attack():fission()},1000);
+setInterval(async()=>{const u=window.__rlpProfile,id=u&&window.__rlpSb&&window.__rlpSb.token?u.id:null;if(id===uid)return;uid=id;ready=false;if(!id)return;
+ try{const r=await api();if(!r.ok)throw 0;const p=(await r.json()).user_metadata?.rlp_prefs;if(uid!==id)return;load(p||{});ready=true;weather()}catch(e){setTimeout(()=>{if(uid===id)uid=null},10000)}},1000);
 })();
 </script>
 </body>
