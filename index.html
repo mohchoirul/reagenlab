@@ -4495,6 +4495,7 @@ NOTIFY pgrst, 'reload schema';`;
       }, accessToken);
       return txId;
     });
+    window.__rlpSO = { logout: handleLogout, items, tab: activeTab, hasPerm, officer: currentOfficerName, note: buildTxUserNote, tx: recordTransaction, refresh: () => fetchData(null, null, true) };
     const handleRecvSubmit = (e) => __async(this, null, function* () {
       e.preventDefault();
       if (!requirePerm("tx_in", "mencatat penerimaan reagen"))
@@ -7984,8 +7985,46 @@ NOTIFY pgrst, 'reload schema';`;
     const field=(label,key,opts={})=>h("label",{className:"block text-xs font-semibold"},label,h("input",{...opts,value:header[key]||"",onChange:e=>{const value=e.target.value;setHeader(p=>({...p,[key]:value}));if(["requester_name","requester_nip","approver_name","approver_nip"].includes(key))saveSignerPreference({[key]:value,...(key==="requester_nip"?{nip:value}:{})});},className:"mt-1 w-full rounded-lg border p-2 text-sm text-slate-900"}));
     const btn=(label,fn,cls="bg-blue-600")=>h("button",{type:"button",onClick:fn,className:cls+" rounded-lg px-3 py-2 text-xs font-bold text-white"},label);
     const card="rounded-xl border border-slate-200 bg-white p-4 text-slate-900 shadow-sm";
+    const pdfPath=r=>{const m=String(r.notes||"").match(/^ARSIP_PDF:(\S+)\n?([\s\S]*)$/);return m?{path:m[1],note:m[2]}:null;};
+    const storage=(path,opts)=>supabaseFetch(props.supabaseUrl,props.supabaseKey,"/storage/v1/object/invoice-docs/"+path,opts,(props.authSession&&props.authSession.access_token)||"");
+    const uploadManual=async(e)=>{
+      e.preventDefault();const f=e.target,el=f.elements,file=el.pdf.files[0],number=el.nomor.value.trim();
+      if(offline){setMessage("Upload PDF butuh koneksi Supabase. Coba lagi setelah tersambung.");return;}
+      if(!file||!number||!el.tanggal.value){setMessage("Nomor surat, tanggal, dan file PDF wajib diisi.");return;}
+      if(file.size>10*1024*1024||(await file.slice(0,5).text())!=="%PDF-"){setMessage("File harus PDF asli dengan ukuran maksimal 10 MB.");return;}
+      setBusy(true);setMessage("Mengunggah surat…");
+      try{
+        const same=await api("requisitions","GET",null,"select=id&request_number=eq."+encodeURIComponent(number));
+        if(same&&same.length)throw new Error("Nomor surat "+number+" sudah ada di arsip.");
+        const id="req_"+Date.now()+"_"+Math.random().toString(36).slice(2,7),path="amprahan-manual/"+id+".pdf",now=new Date().toISOString();
+        const res=await storage(path,{method:"POST",headers:{"Content-Type":"application/pdf"},body:file});
+        if(!res.ok)throw new Error("File ditolak server ("+res.status+"). Pastikan akun punya izin penerimaan barang.");
+        try{await api("requisitions","POST",{id,request_number:number,request_date:el.tanggal.value,unit_name:header.unit_name,destination:header.destination,requester_name:el.pengamprah.value.trim()||defaultRequesterName,requester_nip:"",approver_name:"",approver_nip:"",notes:"ARSIP_PDF:"+path+"\n"+el.ket.value.trim(),status:"LETTER",created_at:now,updated_at:now});}
+        catch(err){await storage(path,{method:"DELETE"}).catch(()=>{});throw err;}
+        f.reset();await load();setMessage("Surat "+number+" tersimpan di arsip.");
+      }catch(err){setMessage("Gagal mengarsipkan: "+err.message);}finally{setBusy(false);}
+    };
+    const openPdf=async(r,download)=>{const w=download?null:window.open("","_blank");
+      try{const res=await storage(pdfPath(r).path,{});if(!res.ok)throw new Error("status "+res.status);
+        const url=URL.createObjectURL(new Blob([await res.arrayBuffer()],{type:"application/pdf"}));
+        if(w)w.location=url;else{const a=document.createElement("a");a.href=url;a.download=String(r.request_number).replace(/[\\\/:*?"<>|]/g,"-")+".pdf";document.body.append(a);a.click();a.remove();}
+        setTimeout(()=>URL.revokeObjectURL(url),60000);
+      }catch(err){if(w)w.close();setMessage("Gagal membuka PDF: "+err.message);}};
+    const removeManual=async(r)=>{if(!window.confirm("Hapus surat manual "+r.request_number+" beserta PDF-nya?"))return;setBusy(true);
+      try{await api("requisitions","DELETE",null,"id=eq."+encodeURIComponent(r.id));await storage(pdfPath(r).path,{method:"DELETE"}).catch(()=>{});await load();setMessage("Surat manual dihapus dari arsip.");}
+      catch(err){setMessage("Gagal menghapus: "+err.message);}finally{setBusy(false);}};
+    const upField=(label,props2)=>h("label",{className:"text-xs font-bold"},label,h("input",{className:"mt-1 w-full rounded-lg border p-2 text-sm",...props2}));
+    const manualForm=h("details",{key:"manual",className:"mb-3 rounded-lg border p-3"},h("summary",{className:"cursor-pointer text-sm font-bold"},"⬆️ Upload surat amprahan manual (PDF)"),
+      h("form",{className:"mt-3 grid gap-2 sm:grid-cols-2",onSubmit:uploadManual},
+        upField("Nomor surat",{name:"nomor",required:true}),upField("Tanggal surat",{name:"tanggal",type:"date",required:true}),
+        upField("Nama pengamprah",{name:"pengamprah",defaultValue:defaultRequesterName}),upField("Keterangan (opsional)",{name:"ket"}),
+        upField("File PDF (maks. 10 MB)",{name:"pdf",type:"file",accept:"application/pdf,.pdf",required:true}),
+        h("button",{type:"submit",disabled:busy,className:"self-end rounded-lg bg-blue-600 px-4 py-2 text-xs font-bold text-white"},busy?"Memproses…":"Simpan ke arsip")));
+    const manualRow=r=>h("div",{key:r.id,className:"mb-2 flex flex-wrap items-center justify-between gap-3 rounded-lg border p-3"},
+      h("div",null,h("b",null,r.request_number),h("div",{className:"text-xs text-slate-500"},r.request_date+" • "+(r.requester_name||"-")),h("div",{className:"text-xs text-slate-600"},"📎 Surat manual (PDF)"+(pdfPath(r).note?" • "+pdfPath(r).note:""))),
+      h("div",{className:"flex flex-wrap gap-2"},btn("Lihat PDF",()=>openPdf(r),"bg-slate-700"),btn("Unduh",()=>openPdf(r,true),"bg-indigo-600"),btn("Hapus",()=>removeManual(r),"bg-rose-600")));
     const form=h("form",{className:card,onSubmit:saveLetter},h("div",{className:"mb-4"},h("h3",{className:"text-base font-black"},"Buat Surat Amprahan Reagen"),h("p",{className:"text-xs text-slate-500"},"Surat disimpan langsung ke Arsip Surat Amprahan. Tidak ada proses waiting list atau penerimaan barang.")),h("div",{className:"grid gap-3 md:grid-cols-3"},field("Nomor Surat","request_number",{placeholder:makeNumber(header.request_date)}),field("Tanggal Surat","request_date",{type:"date",required:true}),field("Unit Pemohon","unit_name",{required:true}),field("Tujuan Surat","destination",{required:true}),field("Nama Pengamprah","requester_name",{required:true}),field("NIP Pengamprah","requester_nip"),field("Mengetahui / Kepala Instalasi","approver_name"),field("NIP Kepala Instalasi","approver_nip")),h("div",{className:"mt-3"},h("label",{className:"text-xs font-semibold"},"Catatan",h("textarea",{value:header.notes,onChange:e=>setHeader({...header,notes:e.target.value}),className:"mt-1 w-full rounded-lg border p-2 text-sm"}))),h("div",{className:"mt-4 flex items-center justify-between"},h("b",{className:"text-sm"},"Rincian Reagen yang Diminta"),btn("+ Tambah Baris",()=>setRows([...rows,{reagent_id:"",reagent_name:"",qty_requested:1,unit:"",notes:""}]),"bg-slate-700")),h("datalist",{id:"amprahan-reagent-list"},(props.items||[]).map(x=>h("option",{key:x.id,value:x.name}))),...rows.map((r,i)=>h("div",{key:i,className:"mt-2 grid gap-2 rounded-lg bg-slate-50 p-3 md:grid-cols-12"},h("div",{className:"md:col-span-5"},h("label",{className:"text-xs font-semibold"},"Nama Reagen",h("input",{list:"amprahan-reagent-list",value:r.reagent_name,onChange:e=>{const v=e.target.value,match=(props.items||[]).find(x=>x.name===v);setRows(old=>old.map((z,j)=>j===i?{...z,reagent_name:v,reagent_id:match?.id||"",unit:match?.unit||z.unit}:z));},className:"w-full rounded-lg border p-2 text-sm"}))),h("div",{className:"md:col-span-2"},h("label",{className:"text-xs font-semibold"},"Jumlah",h("input",{type:"number",min:"0.001",step:"any",value:r.qty_requested,onChange:e=>updateRow(i,"qty_requested",e.target.value),className:"w-full rounded-lg border p-2 text-sm"})),konversiBox(r.reagent_name,r.unit,r.qty_requested)),h("div",{className:"md:col-span-2"},h("label",{className:"text-xs font-semibold"},"Satuan",h("input",{value:r.unit,onChange:e=>updateRow(i,"unit",e.target.value),className:"w-full rounded-lg border p-2 text-sm"}))),h("div",{className:"md:col-span-2"},h("label",{className:"text-xs font-semibold"},"Keterangan",h("input",{value:r.notes,onChange:e=>updateRow(i,"notes",e.target.value),className:"w-full rounded-lg border p-2 text-sm"}))),h("div",{className:"flex items-end"},btn("Hapus",()=>setRows(old=>old.filter((_,j)=>j!==i)),"bg-rose-600")))),h("button",{type:"submit",disabled:busy,className:"mt-4 rounded-lg bg-emerald-600 px-5 py-3 text-sm font-bold text-white disabled:opacity-50"},busy?"Menyimpan...":(editingLetterId?"Simpan Perubahan Arsip":"Simpan Surat ke Arsip")));
-    const archiveView=h("div",{className:card},h("div",{className:"mb-3 flex flex-wrap items-center justify-between gap-2"},h("div",null,h("h3",{className:"font-bold"},"Arsip Surat Amprahan"),h("p",{className:"text-xs text-slate-500"},archive.length+" surat tersimpan")),h("input",{value:search,onChange:e=>setSearch(e.target.value),placeholder:"Cari nomor, tanggal, nama reagen...",className:"rounded-lg border p-2 text-sm"})),...filtered.map(r=>h("div",{key:r.id,className:"mb-2 flex flex-wrap items-center justify-between gap-3 rounded-lg border p-3"},h("div",null,h("b",null,r.request_number),h("div",{className:"text-xs text-slate-500"},r.request_date+" • "+(r.requester_name||r.unit_name||"-")),h("div",{className:"text-xs text-slate-600"},itemsOf(r).length+" item permintaan")),h("div",{className:"flex flex-wrap gap-2"},btn("Detail",()=>setDetail(r)),btn("Cetak / PDF",()=>printLetter(r),"bg-slate-700"),btn("Unduh DOCX",()=>exportDocx(r),"bg-indigo-600"),btn("Edit",()=>editLetter(r),"bg-amber-600"),btn("Hapus",()=>deleteLetter(r),"bg-rose-600")))));
+    const archiveView=h("div",{className:card},h("div",{className:"mb-3 flex flex-wrap items-center justify-between gap-2"},h("div",null,h("h3",{className:"font-bold"},"Arsip Surat Amprahan"),h("p",{className:"text-xs text-slate-500"},archive.length+" surat tersimpan")),h("input",{value:search,onChange:e=>setSearch(e.target.value),placeholder:"Cari nomor, tanggal, nama reagen...",className:"rounded-lg border p-2 text-sm"})),manualForm,...filtered.map(r=>pdfPath(r)?manualRow(r):h("div",{key:r.id,className:"mb-2 flex flex-wrap items-center justify-between gap-3 rounded-lg border p-3"},h("div",null,h("b",null,r.request_number),h("div",{className:"text-xs text-slate-500"},r.request_date+" • "+(r.requester_name||r.unit_name||"-")),h("div",{className:"text-xs text-slate-600"},itemsOf(r).length+" item permintaan")),h("div",{className:"flex flex-wrap gap-2"},btn("Detail",()=>setDetail(r)),btn("Cetak / PDF",()=>printLetter(r),"bg-slate-700"),btn("Unduh DOCX",()=>exportDocx(r),"bg-indigo-600"),btn("Edit",()=>editLetter(r),"bg-amber-600"),btn("Hapus",()=>deleteLetter(r),"bg-rose-600")))));
     const detailModal=detail?h("div",{className:"fixed inset-0 z-[1000] flex items-center justify-center overflow-y-auto bg-black/70 p-3"},h("div",{className:"my-4 max-h-[94vh] w-full max-w-4xl overflow-y-auto rounded-xl bg-white p-5 text-slate-900 amp-paper"},h("div",{className:"flex justify-between border-b pb-3"},h("div",null,h("b",{className:"text-lg"},"Surat Amprahan "+detail.request_number),h("div",{className:"text-xs text-slate-500"},detail.request_date+" • "+detail.unit_name)),btn("Tutup",()=>setDetail(null),"bg-slate-600")),h("div",{className:"mt-3 text-sm"},"Tujuan: "+(detail.destination||"Kepala Instalasi Farmasi / Gudang Logistik RSUD Kota Cilegon")+" • Pengamprah: "+(detail.requester_name||"-")+" • NIP: "+(detail.requester_nip||"-")),h("div",{className:"mt-3 overflow-x-auto"},h("table",{className:"w-full border-collapse text-sm"},h("thead",{className:"bg-slate-100"},h("tr",null,...["No.","Nama Reagen","Jumlah","Satuan","Keterangan"].map(x=>h("th",{className:"border p-2 text-left",key:x},x)))),h("tbody",null,...itemsOf(detail).map((x,i)=>h("tr",{key:x.id||i},h("td",{className:"border p-2"},i+1),h("td",{className:"border p-2"},x.reagent_name),h("td",{className:"border p-2 text-right"},x.qty_requested),h("td",{className:"border p-2"},x.unit),h("td",{className:"border p-2"},x.notes||"-")))))))):null;
     return h("div",{className:"amp-view space-y-4 text-slate-900"},h("div",{className:"flex flex-wrap items-center justify-between gap-3"},h("div",null,h("h2",{className:"text-xl font-black"},"Amprahan / Surat Permintaan Reagen"),h("p",{className:"text-xs text-slate-500"},"Buat surat amprahan dan simpan ke arsip surat.")),h("span",{className:"rounded-full bg-slate-100 px-3 py-1 text-xs"},offline?"Mode lokal":"Supabase")),message?h("div",{className:"rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900"},message):null,h("div",{className:"flex flex-wrap gap-2"},...[ ["buat","Buat Surat Amprahan"],["arsip","Arsip Surat Amprahan"] ].map(([v,l])=>h("button",{key:v,onClick:()=>setTab(v),className:"rounded-lg px-4 py-2 text-xs font-bold "+(tab===v?"bg-blue-600 text-white":"bg-slate-100 text-slate-700")},l))),tab==="buat"?form:archiveView,detailModal);
   }
@@ -10310,6 +10349,120 @@ window.__rlpSmash=(pet,onBreak)=>{
   requestAnimationFrame(frame)};
  requestAnimationFrame(frame);
 };
+})();
+</script>
+<style>
+#soOpen{position:fixed;right:14px;bottom:14px;z-index:9000;padding:12px 16px;border:0;border-radius:99px;background:#059669;color:#fff;font:800 13px sans-serif;box-shadow:0 8px 20px #0006}
+#soBox{position:fixed;inset:0;z-index:10000;background:#0009;display:flex;align-items:center;justify-content:center;padding:8px;font:13px sans-serif;color:#0f172a}
+#soBox[hidden],#soOpen[hidden]{display:none}
+#soBox .w{background:#fff;border-radius:16px;width:min(900px,100%);max-height:92vh;display:flex;flex-direction:column;overflow:hidden}
+#soBox .h{padding:12px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;border-bottom:1px solid #e2e8f0}
+#soBox .s{overflow:auto}#soBox table{width:100%;border-collapse:collapse;min-width:560px}
+#soBox th{position:sticky;top:0;background:#f1f5f9;text-align:left}#soBox th,#soBox td{padding:8px;border-bottom:1px solid #e2e8f0;color:#0f172a}
+#soBox input{border:1px solid #94a3b8;border-radius:8px;padding:8px;background:#fff;color:#0f172a}#soBox td input{width:80px}
+#soBox button{border:0;border-radius:8px;padding:8px 12px;font-weight:700;background:#e2e8f0;color:#0f172a}
+#soBox tr.ok td{background:#bbf7d0!important}#soBox tr.less td{background:#fee2e2}#soBox tr.more td{background:#fef3c7}
+#soBox button.cut{background:#dc2626;color:#fff}
+@media print{#soBox,#soOpen{display:none}}
+</style>
+<button type="button" id="soOpen" hidden>⚖️ Cocokkan stok fisik</button>
+<div id="soBox" role="dialog" aria-label="Cocokkan stok fisik" hidden><div class="w">
+<div class="h"><b style="font-size:15px">⚖️ Cocokkan Stok Fisik</b><input type="search" id="soQ" placeholder="Cari barang"><span id="soSum" style="flex:1"></span><button type="button" id="soAll" class="cut">Sesuaikan semua yang kurang</button><button type="button" id="soClear">Kosongkan hitungan</button><button type="button" id="soX">✕</button></div>
+<div id="soMsg" role="status" style="padding:0 12px;font-weight:700"></div>
+<div class="s"><table><thead><tr><th>Barang / Lot</th><th>Stok data</th><th>Fisik</th><th>Selisih</th><th>Aksi</th></tr></thead><tbody id="soT"></tbody></table></div></div></div>
+<script>
+(()=>{
+const $=id=>document.getElementById(id),box=$('soBox'),T=$('soT'),KEY='rlp_cocok';
+let D={},busy=false,sig='',armed=false;const sent={};
+try{D=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){}};
+const esc=v=>String(v??'').replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';'),num=n=>+Number(n).toFixed(2);
+const lots=()=>((window.__rlpSO||{}).items||[]).flatMap(it=>(it.lots||[]).filter(l=>Number(l.qty)>0||D[l.id]!==undefined).map(l=>({it,l,qty:num(l.qty||0)}))).sort((a,b)=>a.it.name.localeCompare(b.it.name)||String(a.l.expDate||'9999').localeCompare(String(b.l.expDate||'9999')));
+const diff=r=>D[r.l.id]===undefined?null:num(D[r.l.id]-r.qty);
+function paint(tr,r){const d=diff(r);tr.className=d===null?'':d===0?'ok':d<0?'less':'more';
+ tr.cells[3].textContent=d===null?'–':(d>0?'+':'')+d;
+ tr.cells[4].innerHTML=d===null?'Belum dihitung':d===0?'✔ Cocok':d>0?'Lebih '+d+': cek, lalu catat di Penerimaan':sent[r.l.id]===r.qty?'Tersimpan, memuat data…':'<button type="button" class="cut">Kurangi '+(-d)+' '+esc(r.it.unit)+'</button>'}
+function sum(){const a=lots(),n=a.filter(r=>diff(r)!==null);$('soSum').textContent=n.length+'/'+a.length+' dihitung · '+n.filter(r=>diff(r)===0).length+' cocok · '+n.filter(r=>diff(r)!==0).length+' selisih'}
+function render(){const q=$('soQ').value.toLowerCase(),a=lots();sig=a.map(r=>r.l.id+':'+r.qty).join();T.innerHTML='';
+ a.filter(r=>r.it.name.toLowerCase().includes(q)).forEach(r=>{const tr=T.insertRow();tr.dataset.id=r.l.id;
+  tr.innerHTML='<td><b>'+esc(r.it.name)+'</b><br><small>Lot '+esc(r.l.lotNumber)+' · ED '+esc(r.l.expDate||'-')+'</small></td><td>'+r.qty+' '+esc(r.it.unit)+'</td><td><input type="number" min="0" step="any" inputmode="decimal" aria-label="Jumlah fisik '+esc(r.it.name)+'" value="'+(D[r.l.id]??'')+'"></td><td></td><td></td>';paint(tr,r)});
+ if(!a.length)T.innerHTML='<tr><td colspan="5">Belum ada data stok. Pastikan sudah login dan data termuat.</td></tr>';sum()}
+const find=id=>lots().find(r=>r.l.id===id);
+async function cut(id){const A=window.__rlpSO,r=find(id),d=r&&diff(r);if(!r||!(d<0)||sent[id]===r.qty)return true;
+ if(!A.hasPerm('tx_out')){$('soMsg').textContent='Akun ini tidak punya izin mencatat pengeluaran.';return false}
+ try{await A.tx({reagentId:r.it.id,lotId:id,type:'out',qty:-d,userLabel:A.note(A.officer,'Penyesuaian stok fisik (data '+r.qty+', fisik '+D[id]+')')});sent[id]=r.qty;return true}
+ catch(e){$('soMsg').textContent='Gagal menyesuaikan '+r.it.name+': '+e.message;return false}}
+async function run(ids){if(busy)return;busy=true;$('soMsg').textContent='Menyimpan…';let ok=true;
+ for(const id of ids){ok=await cut(id);if(!ok)break}
+ try{await window.__rlpSO.refresh()}catch(e){}
+ if(ok)$('soMsg').textContent='Penyesuaian tercatat sebagai pengeluaran.';busy=false;setTimeout(render,400)}
+T.oninput=e=>{const tr=e.target.closest('tr'),v=e.target.value;if(v===''||+v<0)delete D[tr.dataset.id];else D[tr.dataset.id]=num(v);save();paint(tr,find(tr.dataset.id));sum()};
+T.onclick=e=>{const b=e.target.closest('button.cut');if(b)run([b.closest('tr').dataset.id])};
+$('soAll').onclick=e=>{const ids=lots().filter(r=>diff(r)<0).map(r=>r.l.id),b=e.target;if(!ids.length)return;
+ if(!armed){armed=true;b.textContent='Ketuk lagi: kurangi '+ids.length+' lot';setTimeout(()=>{armed=false;b.textContent='Sesuaikan semua yang kurang'},4000);return}
+ armed=false;b.textContent='Sesuaikan semua yang kurang';run(ids)};
+$('soClear').onclick=()=>{D={};save();render()};
+$('soQ').oninput=render;
+const open=()=>{box.hidden=false;$('soMsg').textContent='';render()};
+$('soOpen').onclick=open;$('soX').onclick=()=>box.hidden=true;
+document.addEventListener('keydown',e=>{if(e.key==='Escape')box.hidden=true});
+setInterval(()=>{const A=window.__rlpSO;$('soOpen').hidden=!(A&&['stock','opname'].includes(A.tab)&&box.hidden);
+ if(!box.hidden&&!busy&&lots().map(r=>r.l.id+':'+r.qty).join()!==sig)render()},800);
+const m=$('petMenu');if(m){m.insertAdjacentHTML('beforeend','<button type="button" id="soPet">⚖️ Cocokkan stok fisik</button>');$('soPet').onclick=()=>{m.hidden=true;open()}}
+})();
+</script>
+<script>
+(()=>{
+const KEY='reagen_auth_session',LAST='rlp_last',LIMIT=30*60e3;
+const get=k=>{try{return localStorage.getItem(k)}catch(e){return null}},set=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+const logged=()=>(get(KEY)||'').includes('access_token');
+let leaving=false,mem=0,warn;
+const idle=()=>Date.now()-(+get(LAST)||mem||Date.now());
+const logout=async()=>{if(leaving)return;leaving=true;const A=window.__rlpSO;
+ try{if(A&&A.logout)await Promise.race([A.logout(),new Promise(r=>setTimeout(r,3000))])}catch(e){}
+ try{localStorage.removeItem(KEY);localStorage.removeItem(LAST);sessionStorage.setItem('rlp_idle','1')}catch(e){}
+ location.reload()};
+const check=()=>{const t=idle(),on=logged();if(on&&t>=LIMIT)return logout();
+ const near=on&&t>=LIMIT-60e3;
+ if(near&&!warn){warn=document.createElement('div');warn.setAttribute('role','alert');warn.style.cssText='position:fixed;top:12px;left:12px;right:12px;z-index:11000;padding:14px;border-radius:12px;background:#b45309;color:#fff;font:700 14px sans-serif;text-align:center';document.body.append(warn)}
+ if(warn){if(near)warn.textContent='Keluar otomatis dalam '+Math.ceil((LIMIT-t)/1000)+' detik. Sentuh layar untuk tetap masuk.';else{warn.remove();warn=null}}};
+let prev=0;const touch=()=>{if(leaving)return;if(logged()&&idle()>=LIMIT)return logout();const n=Date.now();if(n-prev<2000)return;prev=mem=n;set(LAST,n)};
+['pointerdown','pointermove','keydown','wheel','touchstart','scroll'].forEach(k=>addEventListener(k,touch,{capture:true,passive:true}));
+if(!get(LAST)){mem=Date.now();set(LAST,mem)}
+setInterval(check,1000);check();
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){check();refresh()}});
+addEventListener('storage',e=>{if(e.key===KEY&&!e.newValue)location.reload()});
+const refresh=()=>{const A=window.__rlpSO;if(A&&logged()&&!document.hidden&&!leaving)A.refresh().catch(()=>{})};
+setInterval(refresh,60000);
+try{if(sessionStorage.getItem('rlp_idle')){sessionStorage.removeItem('rlp_idle');setTimeout(()=>alert('Anda keluar otomatis karena 30 menit tidak ada aktivitas. Silakan login lagi.'),300)}}catch(e){}
+
+const raw=window.fetch.bind(window),flying=new Set();
+const stop=message=>new Response(JSON.stringify({message}),{status:409,headers:{'Content-Type':'application/json'}});
+const read=async(url,init)=>{const r=await raw(url,{headers:init.headers});if(!r.ok)throw 0;return r.json()};
+async function guardTx(base,b,init){
+ const since=new Date(Date.now()-5*60e3).toISOString(),q=new URLSearchParams({select:'id,user_name',reagent_id:'eq.'+b.p_reagent_id,lot_id:'eq.'+b.p_lot_id,type:'eq.'+b.p_type,qty:'eq.'+b.p_qty,created_at:'gte.'+since});
+ let same=[];try{same=await read(base+'/rest/v1/transactions?'+q,init)}catch(e){}
+ if(same.length&&!confirm('Transaksi yang sama ('+(b.p_type==='in'?'masuk':'keluar')+' '+b.p_qty+') sudah dicatat dalam 5 menit terakhir oleh '+(same[0].user_name||'pengguna lain')+'.\n\nTetap simpan lagi?'))return 'Dibatalkan agar tidak input ganda.'}
+async function guardLots(base,b,init){
+ let now;try{now=await read(base+'/rest/v1/reagent_lots?select=id,lot_number,qty,exp_date&reagent_id=eq.'+encodeURIComponent(b.p_id),init)}catch(e){return 'Data terbaru tidak bisa diperiksa. Coba simpan lagi.'}
+ const item=(((window.__rlpSO||{}).items)||[]).find(i=>i.id===b.p_id),local=new Map(((item&&item.lots)||[]).map(l=>[l.id,l])),server=new Map(now.map(l=>[l.id,l])),out=[];
+ for(const l of b.p_lots){const s=server.get(l.id),m=local.get(l.id);
+  if(!s){if(!m||!now.length)out.push(l);continue}
+  if(Number(s.qty)!==Number(l.qty)){
+   if(m&&Number(m.qty)===Number(l.qty))l.qty=Number(s.qty);
+   else if(!confirm('Stok lot '+s.lot_number+' di server sekarang '+s.qty+', sedangkan isian Anda '+l.qty+'.\n\nTimpa dengan isian Anda?'))return 'Dibatalkan. Muat ulang data lalu periksa lagi.'}
+  out.push(l)}
+ now.forEach(s=>{if(!local.has(s.id)&&!b.p_lots.some(l=>l.id===s.id))out.push({id:s.id,lotNumber:s.lot_number,qty:Number(s.qty),expDate:s.exp_date||''})});
+ b.p_lots=out}
+window.fetch=async(input,init)=>{
+ const url=typeof input==='string'?input:(input&&input.url)||'',m=url.match(/^(.*)\/rest\/v1\/rpc\/(record_reagent_transaction|upsert_reagent_with_lots)/);
+ if(!m||!init||!init.body)return raw(input,init);
+ let b;try{b=JSON.parse(init.body)}catch(e){return raw(input,init)}
+ const key=m[2]+JSON.stringify({...b,p_tx_id:undefined});
+ if(flying.has(key))return stop('Input yang sama sedang diproses.');
+ flying.add(key);
+ const work=async()=>{const bad=await(m[2][0]==='r'?guardTx:guardLots)(m[1],b,init);return bad?stop(bad):raw(input,{...init,body:JSON.stringify(b)})};
+ try{return await(navigator.locks?navigator.locks.request('rlp-write',work):work())}finally{flying.delete(key)}};
 })();
 </script>
 </body>
