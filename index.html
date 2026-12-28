@@ -7018,7 +7018,7 @@ NOTIFY pgrst, 'reload schema';`;
         case "reports":
           return renderReports();
         case "settings":
-          return renderSettings();
+          return import_react3.default.createElement("div", null, import_react3.default.createElement("div", { className: `mb-4 rounded-2xl p-4 ${cardCls}` }, import_react3.default.createElement("h3", { className: "font-extrabold" }, "Tampilan & Maskot"), import_react3.default.createElement("p", { className: "text-xs mb-3" }, "Klik kanan atau tekan lama maskot untuk aksi dan efeknya."), import_react3.default.createElement("div", { className: "flex flex-wrap gap-2" }, import_react3.default.createElement("button", { type: "button", onClick: () => window.__rlpOpen && window.__rlpOpen("skPanel"), className: "rounded-xl bg-[#087CFF] px-4 py-2.5 text-sm font-bold text-white" }, "🎨 Tema"), import_react3.default.createElement("button", { type: "button", onClick: () => window.__rlpOpen && window.__rlpOpen("mPanel"), className: "rounded-xl bg-[#087CFF] px-4 py-2.5 text-sm font-bold text-white" }, "🧸 Maskot"))), renderSettings());
         case "users":
           return isAdmin || hasPerm("user_manage") ? renderUsers() : renderDashboard();
         case "setup":
@@ -10463,6 +10463,128 @@ window.fetch=async(input,init)=>{
  flying.add(key);
  const work=async()=>{const bad=await(m[2][0]==='r'?guardTx:guardLots)(m[1],b,init);return bad?stop(bad):raw(input,{...init,body:JSON.stringify(b)})};
  try{return await(navigator.locks?navigator.locks.request('rlp-write',work):work())}finally{flying.delete(key)}};
+})();
+</script>
+<style>
+#mc{position:fixed;right:10px;bottom:10px;z-index:9800;width:min(360px,calc(100vw - 20px));height:min(480px,75vh);display:flex;flex-direction:column;border-radius:20px;background:#0f1b33;color:#f1f5f9;border:1px solid #ffffff55;box-shadow:0 20px 50px #0009;font:14px sans-serif}
+#mc[hidden]{display:none}
+#mc header,#mc form,#mcQ{display:flex;gap:6px;padding:8px;align-items:center}
+#mc header b{flex:1}#mc button{border:0;border-radius:10px;padding:8px 10px;font-weight:700;background:#334155;color:#fff}
+#mcQ{flex-wrap:wrap}#mcQ button{font-size:12px;padding:6px 9px}
+#mcL{flex:1;overflow:auto;padding:8px;display:flex;flex-direction:column;gap:6px}
+#mcL p{margin:0;padding:8px 11px;border-radius:14px;white-space:pre-line;max-width:88%;background:#1e3a5f;animation:pop .25s ease-out}
+#mcL p.me{align-self:flex-end;background:#047857}
+#mcI{flex:1;min-width:0;border-radius:10px;border:1px solid #64748b;background:#fff;color:#0f172a;padding:9px}
+@keyframes pop{from{opacity:0;translate:0 8px}}
+#pet .pup{translate:var(--ex,0px) var(--ey,0px);transition:translate .12s}
+#pet.talking .m{transform-box:fill-box;transform-origin:center;animation:mcTalk .22s ease-in-out infinite alternate}
+#pet::after{translate:var(--sx,0px) 0}
+:where(#pet){animation:mcBreathe 3.2s ease-in-out infinite}
+@keyframes mcTalk{to{transform:scaleY(1.9)}}
+@keyframes mcBreathe{50%{scale:1.03 .97}}
+@media(prefers-reduced-motion:reduce){#pet,#pet.talking .m,#mcL p{animation:none}}
+@media print{#mc{display:none}}
+</style>
+<div id="mc" role="dialog" aria-label="Ngobrol dengan maskot" hidden>
+<header><b>💬 Ngobrol dengan maskot</b><button type="button" id="mcS" aria-label="Suara">🔊</button><button type="button" id="mcX" aria-label="Tutup">✕</button></header>
+<div id="mcL" aria-live="polite"></div>
+<div id="mcQ"><button type="button">Ringkasan</button><button type="button">Mau kedaluwarsa</button><button type="button">Stok menipis</button><button type="button">Bantuan</button></div>
+<form id="mcF"><button type="button" id="mcM" aria-label="Bicara">🎤</button><input id="mcI" placeholder="Contoh: stok masker N95" autocomplete="off"><button>Kirim</button></form></div>
+<script>
+(()=>{
+const pet=document.getElementById('pet'),menu=document.getElementById('petMenu');if(!pet||!menu)return;
+const $=id=>document.getElementById(id),box=$('mc'),L=$('mcL');
+let voice=true,last=null,timer;
+const items=()=>((window.__rlpSO||{}).items)||[],num=n=>+Number(n).toFixed(2);
+const total=i=>num((i.lots||[]).reduce((s,l)=>s+Number(l.qty||0),0));
+const pcs=(i,q)=>/n\s*-?95/i.test(i.name)&&/box/i.test(i.unit)?' ('+num(q*20)+' pcs)':'';
+const days=d=>Math.ceil((new Date(d+'T00:00:00')-new Date().setHours(0,0,0,0))/864e5);
+const nearED=list=>list.flatMap(i=>(i.lots||[]).filter(l=>Number(l.qty)>0&&l.expDate&&days(l.expDate)<=90).map(l=>({i,l,d:days(l.expDate)}))).sort((a,b)=>a.d-b.d);
+const low=()=>items().filter(i=>total(i)<=Number(i.minStock||0));
+const norm=t=>String(t).toLowerCase().replace(/n[\s-]+95/g,'n95').replace(/[^a-z0-9]+/g,' ').trim();
+const skip=new Set('stok stock berapa cek ada sisa jumlah yang dan untuk barang reagen tolong dong kapan expired kedaluwarsa kadaluarsa nya box pcs di mau isi lot'.split(' '));
+function find(q){const w=norm(q).split(' ').filter(x=>x.length>1&&!skip.has(x));if(!w.length)return[];
+ const scored=items().map(i=>({i,n:w.filter(x=>norm(i.name).includes(x)).length})).filter(x=>x.n);const best=Math.max(0,...scored.map(x=>x.n));return scored.filter(x=>x.n===best).map(x=>x.i)}
+const go=(tab,msg)=>{if(window.__rlpGo)window.__rlpGo(tab);return msg};
+const edText=a=>a.slice(0,6).map(x=>'• '+x.i.name+' lot '+x.l.lotNumber+': '+(x.d<0?'SUDAH lewat '+(-x.d)+' hari':x.d+' hari lagi')+', sisa '+num(x.l.qty)+' '+x.i.unit).join('\n')+(a.length>6?'\n…dan '+(a.length-6)+' lot lain':'');
+function answer(q){const t=norm(q);
+ if(/^(halo|hai|hi|pagi|siang|sore|malam|assalam)/.test(t))return 'Halo! Mau cek stok, kedaluwarsa, atau mencatat barang?';
+ if(/terima ?kasih|makasih/.test(t))return 'Sama-sama! Senang bisa bantu.';
+ if(/bantuan|bisa apa|help/.test(t))return 'Coba tanyakan:\n• stok masker n95\n• apa yang mau kedaluwarsa\n• stok menipis\n• ringkasan\n• buka terima barang / keluarkan barang / amprahan\n• cocokkan stok';
+ if(/cocok|opname|fisik/.test(t)){const b=$('soPet');if(b){b.click();return 'Tabel pencocokan stok saya buka.'}}
+ if(/amprah|surat/.test(t))return go('amprahan','Menu amprahan saya buka.');
+ if(/(terima|masuk|penerimaan)/.test(t))return go('receiving','Form terima barang saya buka. Isi lalu simpan, ya.');
+ if(/(keluar|pakai|pemakaian)/.test(t))return go('usage','Form keluarkan barang saya buka. Pilih lot yang ED-nya paling dekat.');
+ if(!items().length)return 'Data stok belum termuat. Pastikan sudah login.';
+ const found=find(q),isED=/\bed\b|expired|kedaluwarsa|kadaluarsa/.test(t);
+ if(/ringkas|laporan|hari ini|kabar/.test(t))return 'Ada '+items().length+' barang. '+low().length+' stoknya menipis, '+nearED(items()).length+' lot sudah atau akan kedaluwarsa dalam 90 hari.';
+ if(/tipis|menipis|habis|minimum|kurang/.test(t)){const a=low();return a.length?'Stok di batas minimum:\n'+a.slice(0,8).map(i=>'• '+i.name+': '+total(i)+' '+i.unit).join('\n')+(a.length>8?'\n…dan '+(a.length-8)+' lagi':''):'Aman, tidak ada stok di batas minimum.'}
+ const pick=found.length?found:(last&&/^(ed|kapan|berapa|pcs|dia|itu)/.test(t)?items().filter(i=>i.id===last):[]);
+ if(pick.length===1)last=pick[0].id;
+ if(isED){const a=nearED(pick.length?pick:items());return a.length?edText(a):pick.length?'Tidak ada lot yang kedaluwarsa dalam 90 hari untuk barang itu.':'Tidak ada lot yang kedaluwarsa dalam 90 hari.'}
+ if(pick.length)return pick.slice(0,6).map(i=>i.name+': '+total(i)+' '+i.unit+pcs(i,total(i))).join('\n')+(pick.length>6?'\n…sebutkan nama lebih lengkap, ya.':'');
+ return 'Saya belum paham atau barangnya tidak ketemu. Ketik "bantuan" untuk contoh pertanyaan.'}
+function bubble(text,me){const p=document.createElement('p');p.textContent=text;if(me)p.className='me';L.append(p);L.scrollTop=1e9}
+function speak(text){pet.classList.add('talking');clearTimeout(timer);timer=setTimeout(()=>pet.classList.remove('talking'),Math.min(6000,900+text.length*60));
+ if(voice&&window.speechSynthesis){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text.replace(/[•…]/g,' '));u.lang='id-ID';u.pitch=1.4;u.onend=()=>pet.classList.remove('talking');speechSynthesis.speak(u)}}
+function send(q){q=q.trim();if(!q)return;bubble(q,true);setTimeout(()=>{const a=answer(q);bubble(a);speak(a)},350)}
+const close=()=>{box.hidden=true;if(window.speechSynthesis)speechSynthesis.cancel();pet.classList.remove('talking')};
+menu.insertAdjacentHTML('beforeend','<button type="button" id="mcO">💬 Ngobrol</button>');
+$('mcO').onclick=()=>{menu.hidden=true;box.hidden=false;sensor();if(!L.children.length){const h=new Date().getHours(),g=h<11?'pagi':h<15?'siang':h<18?'sore':'malam';const m='Selamat '+g+'! '+(items().length?answer('ringkasan'):'Saya siap membantu.');bubble(m);speak(m)}};
+$('mcX').onclick=close;$('mcS').onclick=e=>{voice=!voice;e.target.textContent=voice?'🔊':'🔇';if(!voice&&window.speechSynthesis)speechSynthesis.cancel()};
+$('mcF').onsubmit=e=>{e.preventDefault();send($('mcI').value);$('mcI').value=''};
+$('mcQ').onclick=e=>{if(e.target.tagName==='BUTTON')send(e.target.textContent)};
+document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+if(!SR)$('mcM').hidden=true;else $('mcM').onclick=e=>{const r=new SR(),b=e.currentTarget;r.lang='id-ID';b.textContent='🔴';if(window.speechSynthesis)speechSynthesis.cancel();
+ r.onresult=v=>send(v.results[0][0].transcript);r.onerror=()=>bubble('Mikrofon tidak bisa dipakai. Periksa izinnya, atau ketik saja.');r.onend=()=>b.textContent='🎤';try{r.start()}catch(_){b.textContent='🎤'}};
+/* efek 4D: cahaya, mata, bayangan, sensor gerak, getar */
+const still=matchMedia('(prefers-reduced-motion:reduce)').matches,lim=(v,n)=>Math.max(-n,Math.min(n,v));
+const look=(dx,dy)=>{if(still)return;const s=pet.style;s.setProperty('--ex',lim(dx/60,2.5)+'px');s.setProperty('--ey',lim(dy/60,2)+'px');s.setProperty('--sx',lim(-dx/30,10)+'px');
+ const l=document.querySelector('#p3d fePointLight');if(l){l.setAttribute('x',lim(dx/3,70)+40);l.setAttribute('y',lim(dy/3,60))}};
+addEventListener('pointermove',e=>{const r=pet.getBoundingClientRect();look(e.clientX-r.left-r.width/2,e.clientY-r.top-r.height/2)},{passive:true});
+let tilting=false;
+function sensor(){const D=window.DeviceOrientationEvent;if(tilting||still||!D)return;tilting=true;
+ const on=()=>addEventListener('deviceorientation',e=>{if(e.gamma===null)return;pet.style.setProperty('--ry',lim(e.gamma*.8,30)+'deg');pet.style.setProperty('--rx',lim((45-e.beta)*.5,20)+'deg');look(e.gamma*8,(e.beta-45)*6)});
+ if(D.requestPermission)D.requestPermission().then(r=>r==='granted'&&on()).catch(()=>{});else on()}
+const buzz=p=>{if(navigator.vibrate&&!still)try{navigator.vibrate(p)}catch(_){}};
+pet.addEventListener('pointerdown',()=>buzz(20));
+let was={};new MutationObserver(()=>{const b=pet.classList.contains('broken'),d=pet.classList.contains('dizzy');if(b&&!was.b)buzz([120,40,60,40,200]);if(d&&!was.d)buzz([40,60,40,60,40]);was={b,d}}).observe(pet,{attributes:true,attributeFilter:['class']});
+})();
+</script>
+<style>
+#skBtn,#mBtn{display:none!important}
+#petAct{position:fixed;z-index:9999;display:grid;grid-template-columns:1fr 1fr;gap:6px;width:250px;padding:10px;border-radius:18px;background:#111c33;color:#fff;border:1px solid #ffffff55;box-shadow:0 12px 30px #0007;font:700 12px sans-serif}
+#petAct[hidden]{display:none}#petAct b{grid-column:1/-1}
+#petAct button{padding:10px;border:0;border-radius:11px;text-align:left;font-weight:800;background:#e2e8f0;color:#0f172a}
+#skPanel,#mPanel{max-height:85vh;overflow:auto;z-index:9999}
+#pet{-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
+@media print{#petAct{display:none}}
+</style>
+<script>
+(()=>{
+const pet=document.getElementById('pet'),P=document.getElementById('skPanel'),M=document.getElementById('mPanel');if(!pet||!P||!M)return;
+window.__rlpOpen=id=>{const el=id==='mPanel'?M:P;P.hidden=M.hidden=true;el.hidden=false;
+ Object.assign(el.style,{right:'auto',bottom:'auto',left:Math.max(8,(innerWidth-el.offsetWidth)/2)+'px',top:Math.max(8,(innerHeight-el.offsetHeight)/2)+'px'})};
+const items=[['#aksi','🎬 Aksi maskot'],['#feed','🍪 Beri makan'],['#nap','😴 Tidur'],['#cek','🔔 Cek ED & stok'],['#mute','🔊 Suara'],['chat','💬 Ngobrol'],['#petToggle','🙈 Sembunyikan'],['set','⚙️ Atur maskot']];
+document.body.insertAdjacentHTML('beforeend','<div id="petAct" role="menu" hidden><b>Aksi & efek maskot</b>'+items.map(([k,l])=>'<button type="button" data-k="'+k+'">'+l+'</button>').join('')+'</div>');
+const A=document.getElementById('petAct'),shortcuts=()=>document.getElementById('petMenu');
+const open=()=>{const s=shortcuts();if(s)s.hidden=true;A.hidden=false;const r=pet.getBoundingClientRect(),w=A.offsetWidth,h=A.offsetHeight;
+ A.style.left=Math.max(8,Math.min(innerWidth-w-8,r.left+r.width/2-w/2))+'px';
+ A.style.top=Math.max(8,Math.min(innerHeight-h-8,r.top-h-8<8?r.bottom+8:r.top-h-8))+'px'};
+let timer,held=false,x=0,y=0;
+const cancel=()=>clearTimeout(timer);
+pet.addEventListener('pointerdown',e=>{held=false;cancel();x=e.clientX;y=e.clientY;
+ if(e.button===2){e.stopImmediatePropagation();return}
+ if(e.pointerType==='touch')timer=setTimeout(()=>{held=true;open()},550)},true);
+pet.addEventListener('pointermove',e=>{if(Math.hypot(e.clientX-x,e.clientY-y)>8)cancel()});
+['pointerup','pointercancel'].forEach(k=>pet.addEventListener(k,cancel));
+pet.addEventListener('click',e=>{if(held){held=false;e.stopImmediatePropagation();e.preventDefault()}else A.hidden=true},true);
+pet.addEventListener('contextmenu',e=>{e.preventDefault();cancel();if(e.pointerType==='touch')held=true;open()});
+A.onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.k;A.hidden=true;
+ if(k==='set')window.__rlpOpen('mPanel');else if(k==='chat'){const c=document.getElementById('mcO');if(c)c.click()}else{const t=M.querySelector(k);if(t)t.click()}};
+document.addEventListener('pointerdown',e=>{if(!e.target.closest('#pet,#petAct'))A.hidden=true});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')A.hidden=true});
 })();
 </script>
 </body>
