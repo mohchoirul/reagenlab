@@ -5514,6 +5514,36 @@ NOTIFY pgrst, 'reload schema';`;
       }));
       setFefoModal((p) => __spreadProps(__spreadValues({}, p), { open: true, entries }));
     };
+    const rh = import_react3.default.createElement;
+    const rlpUbah = (id, data) => setFefoModal((p) => ({ ...p, entries: p.entries.map((x) => x.id === id ? { ...x, ...data } : x) }));
+    const rlpPilih = (input, opts, onPick) => rh("div", { className: "flex gap-1" }, rh("div", { className: "flex-1 min-w-0" }, input), rh("select", { value: "", title: "Pilih dari master data", "aria-label": "Pilih dari master data", className: inputCls + " shrink-0", style: { width: 38, padding: "0 4px" }, onChange: (e) => e.target.value && onPick(e.target.value) }, rh("option", { value: "" }, "\u25BE"), [...new Set(opts.filter(Boolean))].map((o) => rh("option", { key: o, value: o }, o))));
+    const rlpReagen = (ent, name) => {
+      const it = items.find((i) => i.name === name); if (!it) return;
+      const l = [...(it.lots || [])].filter((x) => Number(x.qty) > 0).sort((a, b) => String(a.expDate || "9999").localeCompare(String(b.expDate || "9999")))[0];
+      rlpUbah(ent.id, { reagentId: it.id, lotId: l && l.id, reagentName: it.name, brand: lotBrand(it, l), lotNumber: l && l.lotNumber || "-", expFactory: l && l.expDate || "" });
+    };
+    const rlpNamaMaster = async (it, name) => {
+      if (!requirePerm("reagent_edit", "mengubah nama reagen")) return;
+      if (!window.confirm(`Ubah nama master "${it.name}" menjadi "${name}"?`)) return;
+      try {
+        const r = await supabaseRequest(supabaseUrl, supabaseKey, `/rest/v1/reagents?id=eq.${encodeURIComponent(it.id)}`, { method: "PATCH", headers: { Prefer: "return=representation" }, body: JSON.stringify({ name }) }, authSession && authSession.access_token);
+        if (Array.isArray(r) && !r.length) throw new Error("tidak ada data yang berubah");
+        setFefoModal((p) => ({ ...p, entries: p.entries.map((x) => x.reagentId === it.id ? { ...x, reagentName: name } : x) }));
+        await fetchData(null, null, true); showMessage("Nama di master data diperbarui.");
+      } catch (err) { showMessage(`Gagal mengubah nama: ${err.message}`, true); }
+    };
+    const rlpOpsi = (k) => {
+      const list = appSettings[k] || [], sel = optDraft["sel_" + k], on = list.includes(sel), val = optDraft["edit_" + k] || "", can = hasPerm("settings_manage");
+      const set = (a, b) => setOptDraft((p) => ({ ...p, ["sel_" + k]: a, ["edit_" + k]: b }));
+      const btn = (label, bg, fn) => rh("button", { type: "button", disabled: !can, onClick: fn, className: "px-3 py-2 rounded-xl text-xs font-extrabold disabled:opacity-40 " + bg }, label);
+      return rh("div", { className: "space-y-2" }, rh("select", { value: on ? sel : "", onChange: (e) => set(e.target.value, e.target.value), className: inputCls + " w-full text-xs" }, rh("option", { value: "" }, list.length ? "Lihat data tersimpan, pilih untuk edit\u2026" : "Belum ada data"), list.map((v) => rh("option", { key: v, value: v }, v))),
+        on && rh("div", { className: "flex gap-2" }, rh("input", { value: val, "aria-label": "Ubah nama", onChange: (e) => set(sel, e.target.value), className: inputCls + " flex-1 min-w-0 text-xs" }),
+          btn("Simpan", "bg-[#087CFF] text-white", async () => {
+            const n = val.trim(); if (!n || n === sel || !requirePerm("settings_manage", "mengubah opsi pengaturan")) return;
+            await persistSettings({ ...appSettings, [k]: cleanOptionList(list.map((x) => x === sel ? n : x)) }); set("", ""); showMessage(`"${sel}" diubah menjadi "${n}".`);
+          }),
+          btn("Hapus", "bg-red-500 text-white", () => { if (window.confirm(`Hapus "${sel}"?`)) { handleRemoveSettingOption(k, sel); set("", ""); } })));
+    };
     const openFefoModalPreset = (presetType) => {
       if (!requirePerm("label_print", "mencetak label FEFO"))
         return;
@@ -6363,12 +6393,12 @@ NOTIFY pgrst, 'reload schema';`;
       { key: "units", title: "Daftar Satuan", placeholder: "Tambah satuan baru..." },
       { key: "brands", title: "Daftar Merk / Produsen", placeholder: "Tambah merk baru..." },
       { key: "officialOfficers", title: "Daftar Nama Petugas Resmi (Opsional)", placeholder: "Tambah nama petugas resmi..." }
-    ].map((box) => /* @__PURE__ */ import_react3.default.createElement("div", { key: box.key, className: `${cardCls} rounded-2xl p-4 space-y-3` }, /* @__PURE__ */ import_react3.default.createElement("h3", { className: `text-sm font-extrabold ${titleCls}` }, box.title), /* @__PURE__ */ import_react3.default.createElement("div", { className: "flex gap-2" }, /* @__PURE__ */ import_react3.default.createElement("input", { value: optDraft[box.key] || "", onChange: (e) => setOptDraft((p) => __spreadProps(__spreadValues({}, p), { [box.key]: e.target.value })), placeholder: box.placeholder, className: `${inputCls} flex-1 text-xs`, onKeyDown: (e) => {
+    ].map((box) => /* @__PURE__ */ import_react3.default.createElement("div", { key: box.key, className: `${cardCls} rounded-2xl p-4 space-y-3` }, /* @__PURE__ */ rh("div", { className: "flex items-center justify-between gap-2 border-l-4 border-[#00D9FF] pl-2" }, import_react3.default.createElement("h3", { className: `text-sm font-extrabold ${titleCls}` }, box.title), rh("span", { className: "text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#00D9FF]/20" }, (appSettings[box.key] || []).length, " data")), /* @__PURE__ */ import_react3.default.createElement("div", { className: "flex gap-2" }, /* @__PURE__ */ import_react3.default.createElement("input", { value: optDraft[box.key] || "", onChange: (e) => setOptDraft((p) => __spreadProps(__spreadValues({}, p), { [box.key]: e.target.value })), placeholder: box.placeholder, className: `${inputCls} flex-1 text-xs`, onKeyDown: (e) => {
       if (e.key === "Enter") {
         e.preventDefault();
         handleAddSettingOption(box.key);
       }
-    } }), /* @__PURE__ */ import_react3.default.createElement("button", { type: "button", onClick: () => handleAddSettingOption(box.key), disabled: !hasPerm("settings_manage"), className: "px-3 py-2 rounded-xl bg-[#00D69A] text-[#06152E] text-xs font-extrabold disabled:opacity-40" }, /* @__PURE__ */ import_react3.default.createElement(Plus, { size: 14 }))), /* @__PURE__ */ import_react3.default.createElement("div", { className: "flex flex-wrap gap-1.5" }, (appSettings[box.key] || []).map((val) => /* @__PURE__ */ import_react3.default.createElement("span", { key: val, className: `inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold ${subSurfaceCls}` }, val, hasPerm("settings_manage") && /* @__PURE__ */ import_react3.default.createElement("button", { type: "button", onClick: () => handleRemoveSettingOption(box.key, val), className: "text-[#FF4665] hover:opacity-75" }, /* @__PURE__ */ import_react3.default.createElement(X, { size: 11 })))), (appSettings[box.key] || []).length === 0 && /* @__PURE__ */ import_react3.default.createElement("span", { className: `text-xs ${mutedCls}` }, "Belum ada entri.")), box.key === "officialOfficers" && /* @__PURE__ */ import_react3.default.createElement("label", { className: "flex items-center gap-2 text-xs pt-1" }, /* @__PURE__ */ import_react3.default.createElement("input", { type: "checkbox", checked: appSettings.requireOfficialOfficerMatch, onChange: (e) => persistSettings(__spreadProps(__spreadValues({}, appSettings), { requireOfficialOfficerMatch: e.target.checked })), disabled: !hasPerm("settings_manage") }), /* @__PURE__ */ import_react3.default.createElement("span", null, "Wajibkan nama petugas asli saat registrasi cocok dengan daftar ini")))), /* @__PURE__ */ import_react3.default.createElement("div", { className: `${cardCls} rounded-2xl p-4 space-y-3` }, /* @__PURE__ */ import_react3.default.createElement("h3", { className: `text-sm font-extrabold flex items-center gap-2 ${titleCls}` }, /* @__PURE__ */ import_react3.default.createElement(Image, { size: 16, className: "text-[#00D9FF]" }), " Logo Aplikasi (Default: Kota Cilegon)"), /* @__PURE__ */ import_react3.default.createElement("div", { className: "flex items-center gap-4" }, /* @__PURE__ */ import_react3.default.createElement("div", { className: "w-16 h-16 rounded-2xl bg-slate-900/50 border border-white/15 flex items-center justify-center p-1" }, /* @__PURE__ */ import_react3.default.createElement(CilegonLogo, { customLogo: appSettings.customLogo, size: 52 })), /* @__PURE__ */ import_react3.default.createElement("div", { className: "text-xs space-y-1 flex-1" }, /* @__PURE__ */ import_react3.default.createElement("div", { className: "font-bold" }, appSettings.customLogo ? "Logo Kustom Aktif" : "Logo Resmi Kota Cilegon (Default Vektor SVG)"), /* @__PURE__ */ import_react3.default.createElement("label", { className: "flex items-center gap-1.5 text-[11px]" }, /* @__PURE__ */ import_react3.default.createElement("input", { type: "checkbox", checked: removeLogoBlackBg, onChange: (e) => setRemoveLogoBlackBg(e.target.checked) }), " Hapus latar hitam otomatis saat upload JPG"))), /* @__PURE__ */ import_react3.default.createElement("input", { ref: logoFileRef, type: "file", accept: "image/*", onChange: (e) => {
+    } }), /* @__PURE__ */ import_react3.default.createElement("button", { type: "button", onClick: () => handleAddSettingOption(box.key), disabled: !hasPerm("settings_manage"), className: "px-3 py-2 rounded-xl bg-[#00D69A] text-[#06152E] text-xs font-extrabold disabled:opacity-40" }, /* @__PURE__ */ import_react3.default.createElement(Plus, { size: 14 }))), /* @__PURE__ */ rlpOpsi(box.key), box.key === "officialOfficers" && /* @__PURE__ */ import_react3.default.createElement("label", { className: "flex items-center gap-2 text-xs pt-1" }, /* @__PURE__ */ import_react3.default.createElement("input", { type: "checkbox", checked: appSettings.requireOfficialOfficerMatch, onChange: (e) => persistSettings(__spreadProps(__spreadValues({}, appSettings), { requireOfficialOfficerMatch: e.target.checked })), disabled: !hasPerm("settings_manage") }), /* @__PURE__ */ import_react3.default.createElement("span", null, "Wajibkan nama petugas asli saat registrasi cocok dengan daftar ini")))), /* @__PURE__ */ import_react3.default.createElement("div", { className: `${cardCls} rounded-2xl p-4 space-y-3` }, /* @__PURE__ */ import_react3.default.createElement("h3", { className: `text-sm font-extrabold flex items-center gap-2 ${titleCls}` }, /* @__PURE__ */ import_react3.default.createElement(Image, { size: 16, className: "text-[#00D9FF]" }), " Logo Aplikasi (Default: Kota Cilegon)"), /* @__PURE__ */ import_react3.default.createElement("div", { className: "flex items-center gap-4" }, /* @__PURE__ */ import_react3.default.createElement("div", { className: "w-16 h-16 rounded-2xl bg-slate-900/50 border border-white/15 flex items-center justify-center p-1" }, /* @__PURE__ */ import_react3.default.createElement(CilegonLogo, { customLogo: appSettings.customLogo, size: 52 })), /* @__PURE__ */ import_react3.default.createElement("div", { className: "text-xs space-y-1 flex-1" }, /* @__PURE__ */ import_react3.default.createElement("div", { className: "font-bold" }, appSettings.customLogo ? "Logo Kustom Aktif" : "Logo Resmi Kota Cilegon (Default Vektor SVG)"), /* @__PURE__ */ import_react3.default.createElement("label", { className: "flex items-center gap-1.5 text-[11px]" }, /* @__PURE__ */ import_react3.default.createElement("input", { type: "checkbox", checked: removeLogoBlackBg, onChange: (e) => setRemoveLogoBlackBg(e.target.checked) }), " Hapus latar hitam otomatis saat upload JPG"))), /* @__PURE__ */ import_react3.default.createElement("input", { ref: logoFileRef, type: "file", accept: "image/*", onChange: (e) => {
       var _a2;
       return handleLogoFileUpload((_a2 = e.target.files) == null ? void 0 : _a2[0]);
     }, className: "hidden" }), /* @__PURE__ */ import_react3.default.createElement("div", { className: "flex flex-wrap gap-2 text-xs" }, /* @__PURE__ */ import_react3.default.createElement("button", { type: "button", disabled: !hasPerm("settings_manage"), onClick: () => {
@@ -6882,7 +6912,7 @@ NOTIFY pgrst, 'reload schema';`;
       };
       return /* @__PURE__ */ import_react3.default.createElement(
         "div",
-        { className: "rlp-split fixed inset-0 z-[70] bg-black/85 p-2 sm:p-4" },
+        { className: "rlp-split rlp-drag fixed inset-0 z-[70] bg-black/85 p-2 sm:p-4" },
         /* @__PURE__ */ import_react3.default.createElement(
           "div",
           { className: `rlp-side no-print ${cardCls} rounded-2xl p-4 sm:p-5 space-y-4 text-xs` },
@@ -6893,25 +6923,12 @@ NOTIFY pgrst, 'reload schema';`;
             /* @__PURE__ */ import_react3.default.createElement(
               "div",
               { className: "flex flex-wrap gap-2" },
-              /* @__PURE__ */ import_react3.default.createElement("button", { type: "button", onClick: () => handleDownloadPdfElement("fefo-label-print-area", `Label_FEFO_${is2x2 ? "94x104" : is3x4 ? "62x68" : is4x5_40x50 ? "40x50" : is3x8 ? "64x34" : "50x30"}_${getTodayIso()}.pdf`, { margin: 0, orientation: "portrait", scale: 3, imageType: "jpeg" }), className: "px-3.5 py-2 rounded-xl bg-[#00D69A] text-[#06152E] font-extrabold inline-flex items-center gap-1.5" }, /* @__PURE__ */ import_react3.default.createElement(Download, { size: 14 }), " Download PDF"),
-              /* @__PURE__ */ import_react3.default.createElement("button", { type: "button", onClick: () => {
-                const area = document.getElementById("fefo-label-print-area");
-                const w = area && window.open("", "_blank");
-                if (!w) {
-                  showMessage("Izinkan pop-up untuk mencetak label, atau gunakan Download PDF.", true);
-                  return;
-                }
-                w.document.open();
-                w.document.write('<!DOCTYPE html><html lang="id"><head><meta charset="UTF-8"><title>Label FEFO</title><style>@page{size:A4 portrait;margin:0}html,body{margin:0;padding:0;background:#fff}*{-webkit-print-color-adjust:exact;print-color-adjust:exact;box-sizing:border-box}table{border-spacing:0}td{padding:0}</style></head><body>' + area.outerHTML + "</body></html>");
-                w.document.close();
-                setTimeout(() => { w.focus(); w.print(); }, 400);
-              }, className: "px-3.5 py-2 rounded-xl bg-[#087CFF] text-white font-extrabold inline-flex items-center gap-1.5" }, /* @__PURE__ */ import_react3.default.createElement(Printer, { size: 14 }), " Cetak"),
               /* @__PURE__ */ import_react3.default.createElement("button", { type: "button", onClick: () => setFefoModal((p) => __spreadProps(__spreadValues({}, p), { open: false })), className: "p-2 rounded-xl bg-white/15 hover:bg-white/25" }, /* @__PURE__ */ import_react3.default.createElement(X, { size: 16 }))
             )
           ),
           /* @__PURE__ */ import_react3.default.createElement(
             "div",
-            { className: "grid grid-cols-1 gap-4 items-start" },
+            { className: "rlp-cols" },
             /* @__PURE__ */ import_react3.default.createElement(
               "section",
               { className: "rounded-2xl border border-slate-600/40 bg-slate-900/40 p-4 space-y-3" },
@@ -6933,7 +6950,18 @@ NOTIFY pgrst, 'reload schema';`;
             /* @__PURE__ */ import_react3.default.createElement(
               "section",
               { className: "space-y-3" },
-              /* @__PURE__ */ import_react3.default.createElement("h4", { className: "font-extrabold text-sm" }, "DATA LABEL & PENGATURAN CETAK"),
+              /* @__PURE__ */ import_react3.default.createElement("h4", { className: "font-extrabold text-sm" }, "DATA LABEL & PENGATURAN CETAK"), rh("div", { className: "grid grid-cols-2 gap-2" }, import_react3.default.createElement("button", { type: "button", onClick: () => handleDownloadPdfElement("fefo-label-print-area", `Label_FEFO_${is2x2 ? "94x104" : is3x4 ? "62x68" : is4x5_40x50 ? "40x50" : is3x8 ? "64x34" : "50x30"}_${getTodayIso()}.pdf`, { margin: 0, orientation: "portrait", scale: 3, imageType: "jpeg" }), className: "px-3.5 py-2 rounded-xl bg-[#00D69A] text-[#06152E] font-extrabold inline-flex items-center justify-center gap-1.5" }, /* @__PURE__ */ import_react3.default.createElement(Download, { size: 14 }), " Download PDF"), import_react3.default.createElement("button", { type: "button", onClick: () => {
+                const area = document.getElementById("fefo-label-print-area");
+                const w = area && window.open("", "_blank");
+                if (!w) {
+                  showMessage("Izinkan pop-up untuk mencetak label, atau gunakan Download PDF.", true);
+                  return;
+                }
+                w.document.open();
+                w.document.write('<!DOCTYPE html><html lang="id"><head><meta charset="UTF-8"><title>Label FEFO</title><style>@page{size:A4 portrait;margin:0}html,body{margin:0;padding:0;background:#fff}*{-webkit-print-color-adjust:exact;print-color-adjust:exact;box-sizing:border-box}table{border-spacing:0}td{padding:0}</style></head><body>' + area.outerHTML + "</body></html>");
+                w.document.close();
+                setTimeout(() => { w.focus(); w.print(); }, 400);
+              }, className: "px-3.5 py-2 rounded-xl bg-[#087CFF] text-white font-extrabold inline-flex items-center justify-center gap-1.5" }, /* @__PURE__ */ import_react3.default.createElement(Printer, { size: 14 }), " Cetak")),
               /* @__PURE__ */ import_react3.default.createElement(
                 "div",
                 { className: "flex flex-wrap items-center gap-3" },
@@ -6960,14 +6988,14 @@ NOTIFY pgrst, 'reload schema';`;
                   /* @__PURE__ */ import_react3.default.createElement(
                     "div",
                     { className: "grid grid-cols-1 sm:grid-cols-12 gap-2" },
-                    /* @__PURE__ */ import_react3.default.createElement("div", { className: "sm:col-span-5" }, /* @__PURE__ */ import_react3.default.createElement("label", { className: "block text-[9px] font-bold uppercase text-slate-400 mb-0.5" }, "Nama Reagen"), /* @__PURE__ */ import_react3.default.createElement("input", { value: ent.reagentName, onChange: (e) => setFefoModal((p) => __spreadProps(__spreadValues({}, p), { entries: p.entries.map((x) => x.id === ent.id ? __spreadProps(__spreadValues({}, x), { reagentName: e.target.value }) : x) })), placeholder: "Nama Reagen", className: `${inputCls} w-full text-[11px]` })),
-                    /* @__PURE__ */ import_react3.default.createElement("div", { className: "sm:col-span-4" }, /* @__PURE__ */ import_react3.default.createElement("label", { className: "block text-[9px] font-bold uppercase text-slate-400 mb-0.5" }, "No. Lot / Batch"), /* @__PURE__ */ import_react3.default.createElement("input", { value: ent.lotNumber, onChange: (e) => setFefoModal((p) => __spreadProps(__spreadValues({}, p), { entries: p.entries.map((x) => x.id === ent.id ? __spreadProps(__spreadValues({}, x), { lotNumber: e.target.value }) : x) })), placeholder: "No. Lot", className: `${inputCls} w-full text-[11px]` })),
-                    /* @__PURE__ */ import_react3.default.createElement("div", { className: "sm:col-span-3" }, /* @__PURE__ */ import_react3.default.createElement("label", { className: "block text-[9px] font-bold uppercase text-slate-400 mb-0.5" }, "Petugas (Paraf)"), /* @__PURE__ */ import_react3.default.createElement("input", { value: ent.officer || "", onChange: (e) => setFefoModal((p) => __spreadProps(__spreadValues({}, p), { entries: p.entries.map((x) => x.id === ent.id ? __spreadProps(__spreadValues({}, x), { officer: e.target.value }) : x) })), placeholder: "Petugas", className: `${inputCls} w-full text-[11px]` }))
+                    /* @__PURE__ */ import_react3.default.createElement("div", { className: "sm:col-span-5" }, /* @__PURE__ */ import_react3.default.createElement("label", { className: "block text-[9px] font-bold uppercase text-slate-400 mb-0.5" }, "Nama Reagen"), /* @__PURE__ */ rlpPilih(import_react3.default.createElement("input", { value: ent.reagentName, onChange: (e) => setFefoModal((p) => __spreadProps(__spreadValues({}, p), { entries: p.entries.map((x) => x.id === ent.id ? __spreadProps(__spreadValues({}, x), { reagentName: e.target.value }) : x) })), placeholder: "Nama Reagen", className: `${inputCls} w-full text-[11px]` }), items.map((i) => i.name), (v) => rlpReagen(ent, v)), (() => { const it = items.find((i) => i.id === ent.reagentId), n = String(ent.reagentName || "").trim(); return it && n && n !== it.name ? rh("button", { type: "button", onClick: () => rlpNamaMaster(it, n), className: "mt-1 text-[10px] font-bold text-[#00D9FF] underline" }, "Simpan nama ini ke master data") : null; })()),
+                    /* @__PURE__ */ import_react3.default.createElement("div", { className: "sm:col-span-4" }, /* @__PURE__ */ import_react3.default.createElement("label", { className: "block text-[9px] font-bold uppercase text-slate-400 mb-0.5" }, "No. Lot / Batch"), /* @__PURE__ */ rlpPilih(import_react3.default.createElement("input", { value: ent.lotNumber, onChange: (e) => setFefoModal((p) => __spreadProps(__spreadValues({}, p), { entries: p.entries.map((x) => x.id === ent.id ? __spreadProps(__spreadValues({}, x), { lotNumber: e.target.value }) : x) })), placeholder: "No. Lot", className: `${inputCls} w-full text-[11px]` }), ((items.find((i) => i.id === ent.reagentId) || {}).lots || []).map((l) => l.lotNumber), (v) => { const it = items.find((i) => i.id === ent.reagentId), l = it.lots.find((x) => x.lotNumber === v); rlpUbah(ent.id, { lotId: l.id, lotNumber: v, expFactory: l.expDate || "", brand: lotBrand(it, l) }); })),
+                    /* @__PURE__ */ import_react3.default.createElement("div", { className: "sm:col-span-3" }, /* @__PURE__ */ import_react3.default.createElement("label", { className: "block text-[9px] font-bold uppercase text-slate-400 mb-0.5" }, "Petugas (Paraf)"), /* @__PURE__ */ rlpPilih(import_react3.default.createElement("input", { value: ent.officer || "", onChange: (e) => setFefoModal((p) => __spreadProps(__spreadValues({}, p), { entries: p.entries.map((x) => x.id === ent.id ? __spreadProps(__spreadValues({}, x), { officer: e.target.value }) : x) })), placeholder: "Petugas", className: `${inputCls} w-full text-[11px]` }), [currentOfficerName, ...(appSettings.officialOfficers || [])], (v) => rlpUbah(ent.id, { officer: v })))
                   ),
                   /* @__PURE__ */ import_react3.default.createElement(
                     "div",
                     { className: "grid grid-cols-2 sm:grid-cols-12 gap-2 items-end" },
-                    /* @__PURE__ */ import_react3.default.createElement("div", { className: "sm:col-span-6" }, /* @__PURE__ */ import_react3.default.createElement("label", { className: "block text-[9px] font-bold uppercase text-slate-400 mb-0.5" }, "Merk / Katalog"), /* @__PURE__ */ import_react3.default.createElement("input", { value: ent.brand || "", onChange: (e) => setFefoModal((p) => __spreadProps(__spreadValues({}, p), { entries: p.entries.map((x) => x.id === ent.id ? __spreadProps(__spreadValues({}, x), { brand: e.target.value }) : x) })), className: `${inputCls} w-full text-[11px]` })),
+                    /* @__PURE__ */ import_react3.default.createElement("div", { className: "sm:col-span-6" }, /* @__PURE__ */ import_react3.default.createElement("label", { className: "block text-[9px] font-bold uppercase text-slate-400 mb-0.5" }, "Merk / Katalog"), /* @__PURE__ */ rlpPilih(import_react3.default.createElement("input", { value: ent.brand || "", onChange: (e) => setFefoModal((p) => __spreadProps(__spreadValues({}, p), { entries: p.entries.map((x) => x.id === ent.id ? __spreadProps(__spreadValues({}, x), { brand: e.target.value }) : x) })), className: `${inputCls} w-full text-[11px]` }), appSettings.brands || [], (v) => rlpUbah(ent.id, { brand: v }))),
                     /* @__PURE__ */ import_react3.default.createElement("div", { className: "sm:col-span-6" }, /* @__PURE__ */ import_react3.default.createElement("label", { className: "block text-[9px] font-bold uppercase text-slate-400 mb-0.5" }, "ED Setelah Buka"), /* @__PURE__ */ import_react3.default.createElement("input", { type: "date", value: ent.expOpened || "", onChange: (e) => setFefoModal((p) => __spreadProps(__spreadValues({}, p), { entries: p.entries.map((x) => x.id === ent.id ? __spreadProps(__spreadValues({}, x), { expOpened: e.target.value }) : x) })), className: `${inputCls} w-full text-[11px]` })),
                     /* @__PURE__ */ import_react3.default.createElement("div", { className: "sm:col-span-3" }, /* @__PURE__ */ import_react3.default.createElement("label", { className: "block text-[9px] font-bold uppercase text-slate-400 mb-0.5" }, "ED Pabrik"), /* @__PURE__ */ import_react3.default.createElement("input", { type: "date", value: ent.expFactory, onChange: (e) => setFefoModal((p) => __spreadProps(__spreadValues({}, p), { entries: p.entries.map((x) => x.id === ent.id ? __spreadProps(__spreadValues({}, x), { expFactory: e.target.value }) : x) })), className: `${inputCls} w-full text-[11px]` })),
                     /* @__PURE__ */ import_react3.default.createElement("div", { className: "sm:col-span-3" }, /* @__PURE__ */ import_react3.default.createElement("label", { className: "block text-[9px] font-bold uppercase text-slate-400 mb-0.5" }, "Tgl Terima"), /* @__PURE__ */ import_react3.default.createElement("input", { type: "date", value: ent.receivedDate || "", onChange: (e) => setFefoModal((p) => __spreadProps(__spreadValues({}, p), { entries: p.entries.map((x) => x.id === ent.id ? __spreadProps(__spreadValues({}, x), { receivedDate: e.target.value }) : x) })), className: `${inputCls} w-full text-[11px]` })),
@@ -6981,7 +7009,13 @@ NOTIFY pgrst, 'reload schema';`;
             )
           )
         ),
-        /* @__PURE__ */ import_react3.default.createElement("div", { className: "rlp-preview" }, import_react3.default.createElement(
+        /* @__PURE__ */ import_react3.default.createElement("div", {
+        className: "rlp-bar no-print", role: "separator", tabIndex: 0, "aria-orientation": "vertical", "aria-label": "Geser untuk mengubah ukuran preview", title: "Geser kiri/kanan untuk memperbesar atau memperkecil preview. Klik 2x untuk ukuran awal.",
+        onPointerDown: (e) => { e.preventDefault(); e.currentTarget.setPointerCapture(e.pointerId); },
+        onPointerMove: (e) => { if (e.currentTarget.hasPointerCapture(e.pointerId)) rlpSetPreview(window.innerWidth - e.clientX - 20); },
+        onDoubleClick: () => rlpSetPreview(null),
+        onKeyDown: (e) => { if (e.key === "ArrowLeft" || e.key === "ArrowRight") { e.preventDefault(); rlpSetPreview(e.currentTarget.nextSibling.offsetWidth + (e.key === "ArrowLeft" ? 40 : -40)); } }
+      }), import_react3.default.createElement("div", { className: "rlp-preview" }, import_react3.default.createElement(
           "div",
           { id: "fefo-label-print-area", style: { width: "210mm", backgroundColor: "#ffffff" }, className: "shadow-2xl" },
           pages.map((pageItems, pi) => /* @__PURE__ */ import_react3.default.createElement(
@@ -7082,6 +7116,9 @@ NOTIFY pgrst, 'reload schema';`;
         .rlp-hist thead th { position: sticky; top: 0; z-index: 1; background: #0A2145; }
         html[data-theme="light"] .rlp-hist thead th { background: #fff; }
         .rlp-split { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 12px; }
+        .rlp-cols { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-start; }
+        .rlp-cols > :first-child { flex: 1 1 250px; min-width: 0; }
+        .rlp-cols > :last-child { flex: 999 1 360px; min-width: 0; }
         .rlp-side, .rlp-preview { min-height: 0; min-width: 0; overflow-y: auto; }
         .rlp-preview { overflow-x: auto; }
         .rlp-preview > div { zoom: .7; margin: 0 auto; }
